@@ -825,12 +825,18 @@ function fabFix(){
   return fabRun("O arquivo abaixo dá estes erros ao rodar:\n"+F.errs.join("\n")+"\nCorrija e devolva o arquivo HTML COMPLETO em um único bloco ```html.\n```html\n"+F.code+"\n```");
 }
 function wrapDoc(c){return /<html|<!doctype/i.test(c)?c:'<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>'+c+'</body></html>'}
+function fixThree(h){
+  if(!/\bTHREE\./.test(h)||/from\s*["'][^"']*three|importmap/i.test(h))return h;
+  h=h.replace(/<script[^>]*src=["'][^"']*\/three(\.min)?\.js["'][^>]*>\s*<\/script>/gi,"");
+  const tag='<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>';
+  return /<head[^>]*>/i.test(h)?h.replace(/<head[^>]*>/i,m=>m+tag):tag+h;
+}
 function modalHtml(code){
   let doc=wrapDoc(code);const o=document.createElement("div");o.className="modalx";
   const top=document.createElement("div");top.className="mtop";top.style.flexWrap="wrap";
   const btn=(t,f)=>{const b=document.createElement("button");b.className="t";b.type="button";b.textContent=t;b.onclick=f;top.appendChild(b);return b};
   const fr=document.createElement("iframe");fr.setAttribute("sandbox","allow-scripts allow-pointer-lock allow-forms allow-modals");fr.setAttribute("allow","fullscreen; accelerometer; gyroscope; autoplay");fr.setAttribute("title","Prévia");
-  const load=()=>{fr.srcdoc="";setTimeout(()=>{fr.srcdoc=injectErrHook(doc)},50)};
+  const load=()=>{fr.srcdoc="";setTimeout(()=>{fr.srcdoc=injectErrHook(fixThree(doc))},50)};
   const imp=document.createElement("div");imp.className="mimp";imp.hidden=true;
   const ta=document.createElement("textarea");ta.rows=2;ta.placeholder="Ex.: deixe mais rápido, adicione chuva, melhore os controles de toque";
   const sel=document.createElement("select");atalhosAtivos(loadCfg()).forEach(n=>{const op=document.createElement("option");op.value=n;op.textContent="Melhorar com "+rotulo(n,aliasEntry(n,loadCfg()));sel.appendChild(op)});
@@ -849,7 +855,7 @@ function modalHtml(code){
   };
   let erro="";const ouvir=e=>{if(e.source===fr.contentWindow&&e.data&&e.data.mega==="err"){erro=(e.data.m+" (linha "+e.data.l+")").slice(0,500);cb.textContent="🔧 Corrigir erro ⚠";imp.hidden=false;sm.textContent="Erro no jogo: "+erro}};window.addEventListener("message",ouvir);
   const cb=btn("🔧 Corrigir",()=>{if(ap.disabled)return;imp.hidden=false;ta.value="CORRIJA o jogo. "+(erro?"Erro capturado: "+erro:ta.value.trim()||"Algo não funciona: revise carregamento, botões de toque, câmera, colisão e reinício.");erro="";cb.textContent="🔧 Corrigir";ap.click()});
-  btn("✕ Fechar",()=>{window.removeEventListener("message",ouvir);o.remove()});btn("↻ Reiniciar",load);btn("⬇ Baixar .html",()=>baixar(new Blob([doc],{type:"text/html"}),null,"mega-ia-projeto.html"));btn("✨ Pedir Melhoria",()=>{imp.hidden=!imp.hidden});
+  btn("✕ Fechar",()=>{window.removeEventListener("message",ouvir);o.remove()});btn("↻ Reiniciar",load);btn("⬇ Baixar .html",()=>baixar(new Blob([fixThree(doc)],{type:"text/html"}),null,"mega-ia-projeto.html"));btn("✨ Pedir Melhoria",()=>{imp.hidden=!imp.hidden});
   imp.append(ta,sel,ap,sm);o.append(top,imp,fr);document.body.appendChild(o);load();
 }
 function fabFull(){if(F.code)modalHtml(F.code)}
