@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Mega IA · Roteador</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f5f6fb;--card:#fff;--ink:#12162b;--mut:#667089;--acc:#4b4fe0;--acc2:#7a5cff;--accink:#fff;--line:#e1e4f0;--code:#eceef8;--orb:radial-gradient(circle at 32% 28%,#e6fcff 0,#86d9ff 22%,#5a63ff 58%,#2b2a9e 100%);color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1120;--card:#151b30;--ink:#e8eaf6;--mut:#8e97b5;--acc:#8e94ff;--acc2:#b49cff;--accink:#0d1120;--line:#252d4a;--code:#0a0e1b;color-scheme:dark}}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:radial-gradient(900px 420px at 50% -140px,rgba(90,99,255,.2),transparent 70%),var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column}
+button,select,textarea{font:inherit;color:var(--ink)}
+header{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)}
+h1{font-size:18px;font-weight:800;margin:0;flex:1;display:flex;align-items:center;gap:9px}
+.orb{width:22px;height:22px;border-radius:50%;background:var(--orb);box-shadow:0 0 0 3px rgba(90,99,255,.18),0 0 16px rgba(90,99,255,.6)}
+select,.t{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}
+#log{flex:1;overflow-y:auto;padding:18px max(14px,calc((100% - 760px)/2));display:flex;flex-direction:column;gap:18px}
+.m{white-space:pre-wrap;overflow-wrap:anywhere}
+.u{align-self:flex-end;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--accink);padding:10px 16px;border-radius:20px 20px 6px 20px;max-width:86%}
+.a{white-space:normal;position:relative;padding-left:36px;line-height:1.7}
+.a::before{content:"";position:absolute;left:0;top:3px;width:22px;height:22px;border-radius:50%;background:var(--orb)}
+.a p{margin:6px 0}.via{display:block;font-size:11px;color:var(--mut);margin-top:6px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:12px;padding:12px;overflow-x:auto;font-size:13px;line-height:1.5}
+code{background:var(--code);border-radius:6px;padding:1px 6px;font-size:.9em}pre code{background:none;padding:0}
+form{margin:8px auto 12px;width:calc(100% - 24px);max-width:736px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:10px 12px;display:flex;gap:8px;align-items:flex-end}
+textarea{flex:1;resize:none;background:none;border:0;outline:0;max-height:140px;padding:4px}
+#go{background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--accink);border:0;border-radius:999px;height:36px;padding:0 18px;font-weight:600;cursor:pointer}
+#cfg{position:fixed;inset:0;background:var(--bg);z-index:5;overflow-y:auto;padding:16px;max-width:760px;margin:auto}
+#cfg[hidden]{display:none}
+#cfg label{display:block;font-weight:600;margin:14px 0 4px;font-size:14px}
+#cfg textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;font:13px/1.5 ui-monospace,monospace}
+.k{-webkit-text-security:disc}
+.hint{color:var(--mut);font-size:13px;margin:4px 0}
+.warn{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:10px;padding:10px 12px;font-size:13px;margin:10px 0}
+.bar2{display:flex;gap:8px;padding:6px 14px;border-bottom:1px solid var(--line)}.bar2 select{flex:1;min-width:0;font-size:12px;padding:5px 8px}
+#studio{position:fixed;inset:0;background:var(--bg);z-index:6;overflow-y:auto;padding:16px;max-width:760px;margin:auto}
+#studio[hidden]{display:none}
+.srow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+#studio textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;max-height:none}
+#studio label{display:block;font-size:13px;color:var(--mut);margin-top:8px}
+#studio .sw{display:flex}
+.t.on{background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--accink);border-color:transparent}
+.pri{display:block;width:100%;margin:10px 0;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--accink);border:0;border-radius:14px;padding:12px;font-weight:600;cursor:pointer}
+.pri:disabled{opacity:.5}
+#ec{max-width:100%;border-radius:12px;display:block;margin:10px auto;background:var(--code)}
+#esl{display:grid;grid-template-columns:90px 1fr;gap:4px 10px;align-items:center;margin:8px 0}
+#esl label{margin:0}
+#ef{width:100%}
+#fab{position:fixed;inset:0;background:var(--bg);z-index:6;overflow-y:auto;padding:16px;max-width:760px;margin:auto}
+#fab[hidden]{display:none}
+#fab textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;max-height:none}
+#fab label{display:block;font-size:13px;color:var(--mut);margin-top:14px}
+#ffr{width:100%;height:60vh;border:1px solid var(--line);border-radius:14px;background:#fff;margin:10px 0}
+.tbar{display:flex;align-items:center;gap:10px;max-width:736px;width:calc(100% - 24px);margin:6px auto 0}
+.tog{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px}
+.tog input{position:absolute;opacity:0;pointer-events:none}
+.trk{width:38px;height:22px;border-radius:999px;background:var(--line);position:relative;transition:background .2s;flex:none}
+.trk::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.tog input:checked+.trk{background:linear-gradient(135deg,var(--acc),var(--acc2))}
+.tog input:checked+.trk::after{transform:translateX(16px)}
+.tog input:focus-visible+.trk{outline:2px solid var(--acc);outline-offset:2px}
+.thint{font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{display:inline-block;font-size:11px;padding:2px 10px;border-radius:999px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--accink);margin-bottom:8px}
+.play{display:block;margin:10px 0 4px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--accink);border:0;border-radius:12px;padding:10px 16px;font-weight:600;cursor:pointer}
+.modalx{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+.mtop{display:flex;gap:8px;padding:8px}
+.modalx iframe{flex:1;width:100%;border:0;background:#fff}
+#chats{position:fixed;inset:0;background:var(--bg);z-index:6;overflow-y:auto;padding:16px;max-width:760px;margin:auto}
+#chats[hidden]{display:none}
+#cl{display:flex;flex-direction:column;gap:6px}
+#cfg input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;color:var(--ink)}
+#ichips{display:flex;gap:6px;flex-wrap:wrap;max-width:736px;width:calc(100% - 24px);margin:6px auto 0}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:3px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--mut);cursor:pointer}
+.chip i{width:8px;height:8px;border-radius:50%;background:#59607a}
+.chip.on{color:var(--ink);border-color:#2ecc71}
+.chip.on i{background:#2ecc71;box-shadow:0 0 6px #2ecc71}
+.mimp{display:flex;flex-direction:column;gap:6px;padding:8px;background:var(--card);border-bottom:1px solid var(--line)}
+.mimp[hidden]{display:none}
+.mimp textarea,.mimp select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px;color:var(--ink);font:inherit}
+.aviso{padding:6px 14px;font-size:12px;line-height:1.4;color:#ffcf6b;background:rgba(255,207,107,.08);border-bottom:1px solid var(--line)}
+form{flex-direction:column;align-items:stretch;gap:4px}
+form textarea{flex:none;width:100%}
+.tools{display:flex;align-items:center;gap:6px}
+.ib{background:none;border:0;border-radius:50%;width:36px;height:36px;display:grid;place-items:center;color:var(--mut);cursor:pointer;flex:none}
+.ib:hover{background:var(--line);color:var(--acc)}
+.ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.modalx video{max-height:100%}
+.ib.rec{background:#e5484d;color:#fff;animation:pulse2 1s infinite}
+@keyframes pulse2{50%{opacity:.6}}
+#files{display:flex;gap:6px;flex-wrap:wrap}
+#files:empty{display:none}
+#files span{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:12px;cursor:pointer}
+.u .att{display:block;font-size:12px;opacity:.8;margin-bottom:4px}
+#chats{right:auto;margin:0;width:min(86vw,340px);border-right:1px solid var(--line);box-shadow:0 0 0 100vmax rgba(0,0,0,.55)}
+#chats input,#chats select,#chats textarea{width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit;margin:4px 0}
+#cl .srow{flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:6px}#cl select{flex:1;width:auto;font-size:12px;padding:4px}
+</style>
+<style>
+:root,:root{--bg:#070914;--card:rgba(24,29,58,.72);--ink:#eef0ff;--mut:#9aa3c7;--acc:#7c7dff;--acc2:#c56bff;--accink:#fff;--line:rgba(140,150,255,.2);--code:#0b0f22;color-scheme:dark}
+body{background:radial-gradient(520px 360px at 0% 0%,rgba(90,99,255,.28),transparent 70%),radial-gradient(520px 420px at 100% 35%,rgba(197,107,255,.18),transparent 70%),radial-gradient(600px 380px at 30% 108%,rgba(46,211,230,.16),transparent 70%),var(--bg)}
+header{border-bottom:0;backdrop-filter:blur(14px)}
+#nm{background:linear-gradient(90deg,#67e8f9,#8b8cff,#e879f9);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:21px;letter-spacing:-.3px}
+.orb{width:28px;height:28px;animation:pulsa 3.5s ease-in-out infinite}
+@keyframes pulsa{50%{box-shadow:0 0 0 6px rgba(139,140,255,.12),0 0 28px rgba(197,107,255,.8)}}
+.bar2{border-bottom:0}select,.t{backdrop-filter:blur(10px);color:var(--ink)}select option,select optgroup{background:#12162e}
+.u{box-shadow:0 6px 22px rgba(124,125,255,.35)}
+.a{background:var(--card);border:1px solid var(--line);border-radius:6px 20px 20px 20px;padding:12px 14px 12px 14px;margin-left:30px}
+.a::before{left:-30px}
+form{border:1px solid transparent;background:linear-gradient(#12162e,#12162e) padding-box,linear-gradient(120deg,#22d3ee,#7c7dff,#e879f9) border-box;box-shadow:0 0 28px rgba(124,125,255,.28)}
+#go,.play,.pri{box-shadow:0 4px 18px rgba(160,110,255,.4)}
+#log:empty{justify-content:center;align-items:center;text-align:center}
+#log:empty::before{content:"";width:88px;height:88px;border-radius:50%;background:var(--orb);box-shadow:0 0 60px rgba(124,125,255,.7);animation:pulsa 3.5s ease-in-out infinite}
+#log:empty::after{content:"O que vamos criar hoje?\A Jogos, apps, fotos e respostas";white-space:pre;font-size:19px;font-weight:700;line-height:2}
+#cfg,#chats,#studio,#fab{background:#0a0d1d}
+@media (prefers-reduced-motion:reduce){.orb,#log:empty::before{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <button class="t" id="hb" type="button" aria-label="Conversas">☰</button>
+  <h1><i class="orb"></i><span id="nm">Mega IA</span></h1>
+  <button class="t" id="cb" type="button" aria-label="Configurações">⚙</button>
+</header>
+<div id="aviso" class="aviso" hidden></div>
+<div class="bar2">
+  <select id="mode" aria-label="Modo"><option value="rapido">Modo · Rápido</option><option value="super">Modo · Super</option><option value="dev">Modo · Programador</option></select>
+  <select id="model" aria-label="Modelo"></select>
+  <select id="eff" aria-label="Esforço"><option value="auto">Esforço · Automático</option><option value="low">Esforço · Baixo</option><option value="medium">Esforço · Médio</option><option value="high">Esforço · Alto</option><option value="max">Esforço · Máximo</option></select>
+</div>
+<div class="bar2"><button class="t" id="sg" type="button">🎨 Fotos</button><button class="t" id="sf" type="button">🕹 App/Jogo</button></div>
+<div id="log"></div>
+<div id="ichips"></div>
+<div class="tbar"><label class="tog" title="Consulta várias IAs e une as respostas"><input type="checkbox" id="council"><span class="trk"></span><b>🧠 Juntar IAs</b></label><label class="tog" title="Busca na internet (Gemini ou Groq)"><input type="checkbox" id="web"><span class="trk"></span><b>🌐 Web</b></label><span class="thint" id="chint">desligado</span></div>
+<form id="f"><div id="files"></div><textarea id="q" rows="1" placeholder="Pergunte… /imagem… ou @groq + @gemini crie um jogo"></textarea>
+  <div class="tools">
+    <button class="ib" id="clip" type="button" aria-label="Anexar arquivo (foto, PDF, Word, texto)"><svg viewBox="0 0 24 24"><path d="M21 11.5l-8.6 8.6a5 5 0 01-7.1-7.1l8.6-8.6a3.3 3.3 0 014.7 4.7l-8.6 8.6a1.7 1.7 0 01-2.4-2.4l7.9-7.9"/></svg></button>
+    <button class="ib" id="cam" type="button" aria-label="Tirar foto"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+    <button class="ib" id="mic" type="button" hidden aria-label="Falar"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
+    <span style="flex:1"></span><button id="go" type="submit">Enviar</button>
+  </div>
+</form>
+<input type="file" id="fin" hidden multiple accept="image/*,.pdf,.docx,.txt,.md,.csv,.json,.js,.ts,.py,.html,.css,.xml,.yml,.yaml,.sql,.java,.c,.cpp,.go,.rs,.sh,.log,text/*">
+<input type="file" id="cin" hidden accept="image/*" capture="environment">
+<div id="cfg" hidden>
+  <div style="display:flex;align-items:center"><h2 style="flex:1;margin:0">Configurações</h2><button class="t" id="cx" type="button">Fechar</button></div>
+  <div class="warn">Grátis: Gemini, Groq e Hugging Face. As chaves  ficam salvas só neste aparelho (localStorage). Use este arquivo só no seu próprio aparelho e nunca publique ele com chaves dentro.</div>
+  <div id="keys"></div>
+  <label>Nome da sua IA (aparece nos selos e na identidade)</label><input id="s-nome" placeholder="Mega IA">
+  <label>System Prompt da sua IA (vazio = padrão Mega IA)</label><textarea id="s-sys" rows="5" placeholder="Deixe vazio para usar o prompt padrão da Mega IA"></textarea>
+  <p class="hint">Quando uma chave bate o limite do dia, o app passa sozinho para a próxima, e depois para o próximo provedor da lista.</p>
+  <label>Ordem dos modelos: Modo Rápido</label><textarea id="r-rapido" rows="3"></textarea>
+  <label>Ordem dos modelos: Modo Super Inteligente</label><textarea id="r-super" rows="3"></textarea>
+  <label>Ordem dos modelos: Modo Programador</label><textarea id="r-dev" rows="3"></textarea>
+  <label>Ordem dos modelos: Apps e Jogos</label><textarea id="r-app" rows="4"></textarea>
+  <p class="hint">Formato: provedor:modelo (gemini, groq ou hf). Os planos gratuitos trocam de modelo com frequência. Se um nome deixar de existir, o app pula ele sozinho, e você pode atualizar a lista aqui.</p>
+  <button class="t" id="rst" type="button">Restaurar ordem padrão</button> <button class="t" id="test" type="button">Testar chaves</button>
+  <pre id="testout" style="white-space:pre-wrap;margin-top:10px"></pre>
+</div>
+<div id="studio" hidden>
+  <div class="srow"><button class="t on" id="tg" type="button">Gerar</button><button class="t" id="te" type="button">Editar</button><span style="flex:1"></span><button class="t" id="sx" type="button">Fechar</button></div>
+  <div id="pg">
+    <textarea id="gp" rows="3" placeholder="Descreva a imagem… ex.: gato astronauta passeando em Marte"></textarea>
+    <div class="srow"><select id="gz" aria-label="Formato"></select><select id="gs" aria-label="Fonte"><option value="auto">Fonte · Automática</option><option value="poll">Pollinations (Flux)</option><option value="hf">Hugging Face (FLUX.1)</option></select></div>
+    <div class="srow" id="gst"></div>
+    <label class="sw"><input type="checkbox" id="gi" checked> Melhorar o pedido com IA (traduz e detalha)</label>
+    <button class="pri" id="gb" type="button">Gerar imagem</button>
+    <p class="hint" id="gmsg"></p><div id="gres"></div>
+  </div>
+  <div id="pe" hidden>
+    <input type="file" id="ef" accept="image/*">
+    <p class="hint" id="emsg"></p>
+    <div id="ework" hidden>
+      <canvas id="ec"></canvas>
+      <div class="srow" id="epr"></div>
+      <div id="esl"></div>
+      <div class="srow"><button class="t" id="erot" type="button">⟳ Girar</button><button class="t" id="eflip" type="button">⇋ Espelhar</button><button class="t" id="erst" type="button">Restaurar</button></div>
+      <button class="pri" id="ed" type="button">⬇ Baixar foto editada</button>
+      <label>Ou peça uma mudança com texto</label>
+      <textarea id="ei" rows="2" placeholder="ex.: troque o fundo por uma praia ao pôr do sol"></textarea>
+      <button class="pri" id="er" type="button">Recriar com IA (aproximado)</button>
+      <div id="eres"></div>
+    </div>
+  </div>
+</div>
+<div id="chats" hidden>
+  <div class="srow"><h2 style="margin:0;font-size:18px;flex:1">Conversas</h2><button class="t" id="cnew" type="button">＋ Nova</button><button class="t" id="chx" type="button">Fechar</button></div>
+  <input id="cbusca" type="search" placeholder="Buscar no histórico" aria-label="Buscar no histórico">
+  <select id="cpasta" aria-label="Pasta"></select>
+  <div class="srow"><input id="cnp" placeholder="Nova pasta ou projeto" aria-label="Nova pasta" style="flex:1"><button class="t" id="cadd" type="button">Criar</button></div>
+  <div id="cl"></div>
+  <details><summary>⚙ Configurações: Prompt do Sistema</summary><textarea id="d-sys" rows="6" aria-label="Prompt do Sistema" placeholder="Vazio = padrão Mega IA"></textarea></details>
+</div>
+<div id="fab" hidden>
+  <div class="srow"><h2 style="margin:0;font-size:18px">Criar App ou Jogo</h2><span style="flex:1"></span><button class="t" id="fx" type="button">Fechar</button></div>
+  <textarea id="fp" rows="3" placeholder="Descreva o que quer. Ex.: corrida 3D em estrada de deserto com pôr do sol, ou painel financeiro com gráficos e metas"></textarea>
+  <div class="srow"><select id="ft" aria-label="Tipo"><option value="j3">Jogo 3D realista</option><option value="j2">Jogo 2D</option><option value="app" selected>App profissional</option><option value="site">Site / Landing page</option><option value="tool">Ferramenta / Calculadora</option></select></div>
+  <button class="pri" id="fb" type="button">Criar</button>
+  <p class="hint" id="fmsg">Dica: para jogos e apps maiores, escolha um modelo forte, como o Gemini, na barra de cima.</p>
+  <div id="fwork" hidden>
+    <div class="warn" id="ferr" hidden><span id="ferrt"></span> <button class="t" id="ffix" type="button">Corrigir com IA</button></div>
+    <iframe id="ffr" sandbox="allow-scripts allow-pointer-lock allow-forms allow-modals" allow="fullscreen; accelerometer; gyroscope" title="Prévia"></iframe>
+    <div class="srow"><button class="t" id="ffull" type="button">⛶ Tela cheia</button><button class="t" id="fdl" type="button">⬇ Baixar .html</button><button class="t" id="fundo" type="button">↶ Desfazer</button></div>
+    <textarea id="fa" rows="2" placeholder="Pedir ajuste. Ex.: deixe mais rápido, adicione chuva, mude as cores para azul"></textarea>
+    <button class="pri" id="fu" type="button">Aplicar ajuste</button>
+  </div>
+  <label>Meus projetos (ficam neste aparelho)</label>
+  <div id="fl"></div>
+</div>
+<script>
+//ROUTER-START
+const PROVS=["gemini","groq","github","hf"];
+const NOMES={gemini:"Google AI Studio (Gemini)",groq:"Groq",hf:"Hugging Face",openai:"OpenAI (GPT)",anthropic:"Anthropic (Claude)",deepseek:"DeepSeek",github:"GitHub Models grátis (@gpt = GPT-4o e @deepseek = DeepSeek-R1)"};
+const CATALOGO=[
+ ["Gemini (grátis)",[["Gemini 3.5 Flash-Lite","gemini:gemini-3.5-flash-lite"],["Gemini 3.8 Flash","gemini:gemini-3.8-flash"],["Gemini 4 Hydrogen","gemini:gemini-4-hydrogen"]]],
+ ["GitHub Models (grátis)",[["GPT-4o · GitHub","github:openai/gpt-4o"],["DeepSeek-R1 · GitHub","github:deepseek/DeepSeek-R1"]]],
+ ["GPT-OSS (grátis)",[["GPT-OSS 120B · Groq","groq:openai/gpt-oss-120b"],["GPT-OSS 120B · Hugging Face","hf:openai/gpt-oss-120b"],["GPT-OSS 20B · Hugging Face","hf:openai/gpt-oss-20b"]]],
+ ["DeepSeek",[["DeepSeek V3 0324 (grátis · Hugging Face)","hf:deepseek-ai/DeepSeek-V3-0324"]]],
+ ["Llama e outros (grátis)",[["Qwen 2.5 Coder 32B · Hugging Face","hf:Qwen/Qwen2.5-Coder-32B-Instruct"]]]
+];
+const DEFAULTS={
+  keys:{gemini:[],groq:[],hf:[],openai:[],anthropic:[],deepseek:[],github:[]},
+  routes:{
+    rapido:["groq:openai/gpt-oss-20b","gemini:gemini-3.5-flash-lite","hf:openai/gpt-oss-20b"],
+    super:["gemini:gemini-3.8-flash","groq:openai/gpt-oss-120b","hf:openai/gpt-oss-120b"],
+    dev:["groq:openai/gpt-oss-120b","gemini:gemini-3.8-flash","hf:Qwen/Qwen2.5-Coder-32B-Instruct"],
+    app:["gemini:gemini-3.8-flash","groq:openai/gpt-oss-120b","hf:openai/gpt-oss-120b"]
+  },
+  mode:"rapido",model:"auto",effort:"auto",pkey:""
+};
+const BASE="Você é a Mega IA, uma inteligência artificial de nível máximo, especialista em todas as matérias escolares e acadêmicas: Matemática, Física, Química, Biologia, História, Geografia, Português, Redação e Programação. Seja sempre didática, precisa e mostre o raciocínio passo a passo quando isso ajudar (contas, demonstrações, interpretação de texto, estrutura de redação). Confira cálculos, datas e fatos antes de responder; se não tiver certeza, diga com clareza. Se você tiver acesso à busca na web ou a dados atuais, priorize informações atualizadas e verifique os fatos antes de responder; se não tiver, avise que a informação pode estar desatualizada. Responda em português do Brasil, a menos que a pessoa escreva em outro idioma. Quando a pessoa pedir um jogo, app ou site, entregue o código HTML, CSS e JavaScript completo e funcional no celular (com controles de toque) em UM único bloco ```html.";
+const SYS={
+  rapido:BASE+" Seja objetiva e direta, sem pular passos essenciais.",
+  super:BASE+" Raciocine com cuidado antes de responder e entregue uma resposta completa, precisa e bem organizada.",
+  dev:BASE+" Atue como engenheira de software sênior: código completo e funcional em blocos de código, explique as decisões e aponte riscos."
+};
+function nomeIA(){try{return loadCfg().nome||"Mega IA"}catch(e){return"Mega IA"}}
+function sysFor(m){let c={};try{c=loadCfg()}catch(e){}const nm=c.nome?"Seu nome é "+c.nome+". ":"";return nm+(c.sys||SYS[m]||BASE)+" Responda como um profissional experiente: vá direto ao ponto, organize com clareza, confira cálculos e código antes de responder, diga quando não tiver certeza e faça uma pergunta só se faltar algo essencial. Em pedidos grandes de app ou jogo, entregue primeiro uma versão completa e jogável, sem partes faltando, e sugira 3 melhorias para as próximas etapas."+" Data de hoje: "+new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+"."}
+function loadCfg(){const c=loadCfgTudo();c.model=novoGroq(c.model)||"auto";for(const k in c.routes)c.routes[k]=[].concat(c.routes[k]||[]).map(novoGroq);const pago=/^(openai|anthropic|deepseek):/;["openai","anthropic","deepseek"].forEach(p=>c.keys[p]=[]);if(pago.test(c.model||""))c.model="auto";for(const m in c.routes){const r=[].concat(c.routes[m]||[]).filter(e=>!pago.test(e));c.routes[m]=r.length?r:DEFAULTS.routes[m]}return c}
+function novoGroq(e){return String(e||"").replace(/^groq:llama-3\.3-70b.*/,"groq:openai/gpt-oss-120b").replace(/^groq:llama-3\.1-8b.*/,"groq:openai/gpt-oss-20b")}
+function loadCfgTudo(){try{const c=JSON.parse(localStorage.getItem("mega_cfg")||"{}");return{keys:Object.assign({},DEFAULTS.keys,c.keys),routes:Object.assign({},DEFAULTS.routes,c.routes),mode:c.mode||DEFAULTS.mode,model:c.model||"auto",effort:c.effort||"auto",pkey:c.pkey||"",council:c.councilSet?!!c.council:true,councilSet:!!c.councilSet,nome:c.nome||"",sys:c.sys||""}}catch(e){return JSON.parse(JSON.stringify(DEFAULTS))}}
+function saveCfg(c){try{localStorage.setItem("mega_cfg",JSON.stringify(c))}catch(e){}}
+function loadCool(){try{return JSON.parse(localStorage.getItem("mega_cool")||"{}")}catch(e){return{}}}
+function saveCool(c){try{localStorage.setItem("mega_cool",JSON.stringify(c))}catch(e){}}
+const badModels=new Set(), rr={};
+function limpaChave(k){return String(k||"").replace(/[\s\u200b-\u200d\ufeff]/g,"").replace(/^["'“”‘’]+|["'“”‘’]+$/g,"").replace(/^bearer/i,"")}
+function nextReset(p,now){const d=new Date(now);const h=p==="gemini"?8:0;const t=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),h,0,5);return t>now?t:t+86400000}
+function resolveEffort(mode,e){return(!e||e==="auto")?({rapido:"low",super:"high",dev:"medium"})[mode]||"medium":e}
+function classify(e){
+  const s=e.status||0,b=String(e.body||"");
+  if(s===429||/RESOURCE_EXHAUSTED|rate.?limit|quota/i.test(b)&&s!==404&&s<500)return /PerDay|per day|requests per day|tokens per day|\bRPD\b|\bTPD\b/i.test(b)?"daily":"rate";
+  if(s===401||s===403)return "auth";
+  if(s===404||s===400||s===422)return "model";
+  return "server";
+}
+let WEB=false;
+function buildReq(prov,model,key,msgs,system,effort,withE,mt,alt){
+  const H={"Content-Type":"application/json"};let used=false;
+  if(prov==="gemini"){
+    const body={systemInstruction:{parts:[{text:system}]},contents:msgs.map(m=>({role:m.role==="assistant"?"model":"user",parts:[{text:m.content}]}))};
+    const gc={};if(withE&&effort){gc.thinkingConfig={thinkingLevel:effort==="max"?"high":effort};used=true}if(mt)gc.maxOutputTokens=mt;if(Object.keys(gc).length)body.generationConfig=gc;
+    H["x-goog-api-key"]=key;if(WEB)body.tools=[{google_search:{}}];
+    return{used,url:"https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent",headers:H,body,parse:j=>((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(x=>x.text||"").join("")+((((j.candidates||[])[0]||{}).groundingMetadata||{}).groundingChunks||[]).slice(0,5).map((g,i)=>g.web?"\n\nFonte "+(i+1)+": "+g.web.title+" "+g.web.uri:"").join("")};
+  }
+  if(prov==="anthropic"){
+    H["x-api-key"]=key;H["anthropic-version"]="2023-06-01";H["anthropic-dangerous-direct-browser-access"]="true";
+    const B=({low:0,medium:2048,high:8000,max:16000})[effort]||0;
+    const body={model,system,messages:msgs,max_tokens:(mt||4096)+(withE?B:0)};
+    if(withE&&B){body.thinking={type:"enabled",budget_tokens:B};used=true}
+    return{used,url:"https://api.anthropic.com/v1/messages",headers:H,body,parse:j=>(j.content||[]).filter(x=>x.type==="text").map(x=>x.text).join("")};
+  }
+  const URLS={groq:"https://api.groq.com/openai/v1/chat/completions",hf:"https://router.huggingface.co/v1/chat/completions",openai:"https://api.openai.com/v1/chat/completions",deepseek:"https://api.deepseek.com/chat/completions",github:"https://models.github.ai/inference/chat/completions"};
+  H.Authorization="Bearer "+key;
+  const body={model,messages:[{role:"system",content:system}].concat(msgs)};if(mt){if(prov==="openai")body.max_completion_tokens=mt;else body.max_tokens=prov==="groq"?Math.min(mt,5000):mt}
+  if(prov==="github"){if(alt)body.model=model.split("/").pop();if(/deepseek/i.test(model)&&msgs.length)body.messages=[{role:"user",content:"[Instruções]\n"+system+"\n\n[Pedido]\n"+msgs[0].content}].concat(msgs.slice(1));body.max_tokens=Math.min(mt||4000,4000)}
+  if(withE&&effort&&prov!=="github"){
+    if(prov==="deepseek"){if(effort==="low"){body.thinking={type:"disabled"};used=true}else if(effort!=="medium"){body.thinking={type:"enabled"};used=true}}
+    else{body.reasoning_effort=effort==="max"?(prov==="openai"?"max":"high"):effort;used=true}
+  }
+  return{used,url:(prov==="github"&&alt)?"https://models.inference.ai.azure.com/chat/completions":URLS[prov],headers:H,body,parse:j=>{const t=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||"";return prov==="github"?t.replace(/<think>[\s\S]*?<\/think>/g,"").trim():t}};
+}
+async function callProvider(prov,model,key,msgs,system,signal,fetchFn,effort,mt){
+  const once=async(withE,alt,mo)=>{
+    const q=buildReq(prov,mo||model,key,msgs,system,effort,withE,mt,alt);
+    let r;
+    try{r=await fetchFn(q.url,{method:"POST",headers:q.headers,body:JSON.stringify(q.body),signal})}catch(e){if(e&&e.name==="AbortError")throw e;throw{status:0,body:String(e&&e.message)}}
+    const txt=await r.text();
+    if(!r.ok)throw{status:r.status,body:txt,usedExtras:q.used,retryAfter:Number(r.headers&&r.headers.get&&r.headers.get("retry-after"))||0};
+    let j;try{j=JSON.parse(txt)}catch(e){throw{status:502,body:"json"}}
+    const out=q.parse(j);
+    if(!out.trim())throw{status:502,body:"vazio"};
+    return out;
+  };
+  const MODELO_RX=/model|decommission|not found|does not exist|unknown|unsupported/i;
+  const ALTS={groq:["openai/gpt-oss-120b","llama-3.1-8b-instant"],github:["openai/gpt-4.1","openai/gpt-4o-mini"]};
+  const alternativos=async(e)=>{const L=((prov==="github"&&/deepseek/i.test(model))?["deepseek/DeepSeek-V3-0324"]:(ALTS[prov]||[])).filter(x=>x!==model);for(const m of L){try{return await once(false,false,m)}catch(x){if(x&&x.name==="AbortError")throw x}}throw e};
+  try{return await once(true,false)}catch(e){
+    if(e&&e.usedExtras&&(e.status===400||e.status===422)){try{return await once(false,false)}catch(e2){e=e2}}
+    if(prov==="github"&&e&&[0,400,404,410,500,502,503].includes(e.status)){try{return await once(false,true)}catch(e3){e=e3}}
+    if((prov==="groq"||prov==="github")&&e&&(e.status===400||e.status===404)&&MODELO_RX.test(String(e.body)))return await alternativos(e);
+    throw e}
+}
+async function route(mode,msgs,opt){
+  msgs=msgs.map(m=>typeof m.content==="string"&&m.content.includes(MBJS)?Object.assign({},m,{content:m.content.split(MBJS).join(MBTAG)}):m);
+  opt=opt||{};const fetchFn=opt.fetch||fetch,now=opt.now||Date.now;
+  const cfg=loadCfg(),cool=loadCool(),eff=resolveEffort(mode,opt.effort||cfg.effort);
+  let soonest=Infinity,tried=0,last=null;
+  const entries=opt.entries||(opt.pick?[opt.pick]:(cfg.routes[mode]||[]));
+  for(const entry of entries){
+    if(badModels.has(entry))continue;
+    const i=entry.indexOf(":"),prov=entry.slice(0,i),model=entry.slice(i+1);
+    const keys=(cfg.keys[prov]||[]).map(k=>(prov==="groq"||prov==="github")?limpaChave(k):k).filter(Boolean);
+    if(!keys.length)continue;
+    const start=(rr[prov]||0)%keys.length;
+    for(let k=0;k<keys.length;k++){
+      const idx=(start+k)%keys.length,key=keys[idx],id=prov+":"+key.slice(-6)+(prov==="github"||prov==="gemini"?":"+model:"")+(WEB?":web":"");
+      const c=cool[id];
+      if(c&&c.until>now()){soonest=Math.min(soonest,c.until);continue}
+      tried++;
+      try{
+        const text=await callProvider(prov,model,key,msgs,opt.system||sysFor(mode),opt.signal,fetchFn,eff,opt.maxTokens);
+        rr[prov]=idx+1;{const c2=loadCool();delete c2[id];saveCool(c2);delete cool[id]}
+        return{text,via:prov+" · "+model+" · esforço "+eff};
+      }catch(e){
+        if(e&&e.name==="AbortError")throw e;
+        const kind=classify(e),n=((cool[id]&&cool[id].n)||0)+1;
+        last={prov,model,status:e.status,kind,body:String(e.body||"").slice(0,200)};
+        if(kind==="model"){badModels.add(entry);break}
+        let until;
+        if(kind==="daily")until=nextReset(prov,now());
+        else if(kind==="auth")until=now()+86400000;
+        else until=now()+Math.min(e.retryAfter?e.retryAfter*1000:60000*Math.pow(2,n-1),6*3600000);
+        cool[id]={until,n};{const c2=loadCool();c2[id]={until,n};saveCool(c2)}soonest=Math.min(soonest,until);
+      }
+    }
+  }
+  if(!opt.sub&&entries.some(e=>/^gemini:/.test(e)&&!/lite/.test(e))){try{const r=await route(mode,msgs,Object.assign({},opt,{entries:["gemini:gemini-3.5-flash-lite"],sub:true,nofb:true,pick:null}));r.fallback=true;return r}catch(e){if(e&&e.name==="AbortError")throw e}}
+  if(opt.pick&&!opt.nofb){const r=await route(mode,msgs,Object.assign({},opt,{pick:null,nofb:true}));r.fallback=true;return r}
+  const err=new Error("sem_cota");err.allBusy=true;err.until=isFinite(soonest)?soonest:null;err.tried=tried;err.last=last;throw err;
+}
+//ROUTER-END
+//IMG-START
+const TAMANHOS={sq:[1024,1024,"Quadrado"],port:[768,1024,"Retrato"],land:[1024,768,"Paisagem"],story:[576,1024,"Story"]};
+const ESTILOS=[["Realista","photorealistic, natural light, high detail"],["Cinema","cinematic still, dramatic lighting, shallow depth of field"],["Anime","anime style, vibrant colors, clean lineart"],["3D","3D render, soft lighting, pixar style"],["Pintura","oil painting, textured brush strokes"]];
+async function pegarImagem(url,signal,fetchFn){
+  const r=await fetchFn(url,{signal});
+  if(!r.ok){const e=new Error("HTTP "+r.status);e.status=r.status;throw e}
+  const b=await r.blob();
+  if(!/^image\//.test(b.type||""))throw new Error("a resposta não era uma imagem");
+  return b;
+}
+async function genPoll(prompt,w,h,seed,pkey,signal,fetchFn,imgLoad){
+  const q="model=flux&width="+w+"&height="+h+"&seed="+seed+"&nologo=true"+(pkey?"&key="+encodeURIComponent(pkey):"");
+  const urls=["https://gen.pollinations.ai/image/"+encodeURIComponent(prompt)+"?"+q,"https://image.pollinations.ai/prompt/"+encodeURIComponent(prompt)+"?"+q];
+  let last;
+  for(const u of urls){try{return{blob:await pegarImagem(u,signal,fetchFn),via:"Pollinations · Flux"}}catch(e){if(e&&e.name==="AbortError")throw e;last=e}}
+  if(imgLoad&&(!last||!last.status)){try{await imgLoad(urls[0]);return{url:urls[0],via:"Pollinations · Flux"}}catch(e){}}
+  throw new Error("Pollinations: "+(last&&last.message||"falhou")+(last&&last.status===401?" (pode exigir chave: crie em enter.pollinations.ai e cole em ⚙)":""));
+}
+async function genHF(prompt,w,h,seed,keys,signal,fetchFn){
+  keys=(keys||[]).filter(Boolean);
+  if(!keys.length)throw new Error("Hugging Face: nenhum token colado em ⚙");
+  let last;
+  for(const k of keys){
+    try{
+      const r=await fetchFn("https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell",{method:"POST",headers:{Authorization:"Bearer "+k,"Content-Type":"application/json",Accept:"image/png"},body:JSON.stringify({inputs:prompt,parameters:{width:w,height:h,seed:seed}}),signal});
+      if(!r.ok){last=new Error("HTTP "+r.status+" "+String(await r.text()).slice(0,100).replace(/\s+/g," "));continue}
+      const b=await r.blob();
+      if(/^image\//.test(b.type||""))return{blob:b,via:"Hugging Face · FLUX.1-schnell"};
+      last=new Error("a resposta não era uma imagem");
+    }catch(e){if(e&&e.name==="AbortError")throw e;last=e}
+  }
+  throw new Error("Hugging Face: "+(last&&last.message||"falhou"));
+}
+async function gerarImagem(prompt,w,h,fonte,cfg,signal,fetchFn,imgLoad){
+  const seed=Math.floor(Math.random()*1e9),ordem=fonte==="poll"?["poll"]:fonte==="hf"?["hf"]:["poll","hf"],erros=[];
+  for(const o of ordem){
+    try{return o==="poll"?await genPoll(prompt,w,h,seed,cfg.pkey,signal,fetchFn,imgLoad):await genHF(prompt,w,h,seed,cfg.keys.hf,signal,fetchFn)}
+    catch(e){if(e&&e.name==="AbortError")throw e;erros.push(e.message)}
+  }
+  throw new Error(erros.join(" | "));
+}
+function ajustePixels(d,p){
+  for(let i=0;i<d.length;i+=4){
+    let r=d[i],g=d[i+1],b=d[i+2];
+    r*=p.b/100;g*=p.b/100;b*=p.b/100;
+    r=(r-128)*p.c/100+128;g=(g-128)*p.c/100+128;b=(b-128)*p.c/100+128;
+    let y=.299*r+.587*g+.114*b;
+    r=y+(r-y)*p.s/100;g=y+(g-y)*p.s/100;b=y+(b-y)*p.s/100;
+    y=.299*r+.587*g+.114*b;const a=p.g/100;
+    r+=(y-r)*a;g+=(y-g)*a;b+=(y-b)*a;
+    const m=p.sp/100;
+    if(m){const tr=.393*r+.769*g+.189*b,tg=.349*r+.686*g+.168*b,tb=.272*r+.534*g+.131*b;r+=(tr-r)*m;g+=(tg-g)*m;b+=(tb-b)*m}
+    d[i]=r;d[i+1]=g;d[i+2]=b;
+  }
+}
+//IMG-END
+//FABCORE-START
+function extractHtml(t){
+  t=String(t||"");let m=t.match(/```html\s*\n([\s\S]*?)```/i),code,trunc=false;
+  if(m)code=m[1];
+  else{const o=t.match(/```html\s*\n([\s\S]*)$/i);if(o){code=o[1];trunc=true}else{const i=t.search(/<!doctype html|<html/i);if(i<0)return null;code=t.slice(i)}}
+  code=code.trim();
+  if(!/<html|<!doctype/i.test(code))return null;
+  if(!/<\/html>\s*$/i.test(code)){trunc=true;code+="\n</body></html>"}
+  return{code:code,trunc:trunc};
+}
+function injectErrHook(code){
+  const hook='<script>window.onerror=function(m,s,l){parent.postMessage({mega:"err",m:String(m),l:l},"*")};window.addEventListener("unhandledrejection",function(e){parent.postMessage({mega:"err",m:String(e.reason)},"*")});<\/script>';
+  return /<head[^>]*>/i.test(code)?code.replace(/<head[^>]*>/i,function(m){return m+hook}):hook+code;
+}
+//FABCORE-END
+//COUNCIL-START
+const CURTO={gemini:"Gemini",groq:"Groq",hf:"Hugging Face",openai:"GPT",anthropic:"Claude",deepseek:"DeepSeek",github:"GPT-4o"};
+const ORD_CONSELHO=["deepseek","gemini","github","anthropic","openai","groq","hf"];
+const ORD_JUIZ=["anthropic","openai","github","gemini","deepseek","groq","hf"];
+const JUIZA="Agora você é a JUÍZA da Mega IA. Você recebeu a pergunta da pessoa e as respostas de várias IAs. Compare as respostas, encontre erros, contradições e lacunas, confira cada conta e cada fato, e escreva UMA resposta final em português do Brasil que una os melhores pontos de todas: correta, completa, didática e bem organizada. Se as IAs discordarem, decida pelo que for correto e explique o porquê em uma frase. Não cite as outras IAs nem descreva o processo. Se a pergunta pedir código, devolva o código completo e funcional em um único bloco.";
+const PLANEJADORA="Você é a designer e game designer da equipe da Mega IA. Escreva em português um PLANO CURTO e objetivo (no máximo 350 palavras), sem nenhum código: conceito, regras e mecânicas, telas e fluxo, estilo visual (paleta, tipografia, efeitos), controles de toque para celular e de teclado, dificuldade e progressão, e uma checklist de qualidade para quem vai programar.";
+function modeloDe(cfg,mode,prov){
+  const r=(cfg.routes[mode]||[]).concat(cfg.routes.super||[],cfg.routes.app||[]).find(e=>e.startsWith(prov+":"));
+  if(r)return r;
+  const flat=[].concat(...CATALOGO.map(g=>g[1])),c=flat.find(x=>x[1].startsWith(prov+":"));
+  return c?c[1]:null;
+}
+function bloqueado(p){try{return !!JSON.parse(localStorage.getItem("mega_cors")||"{}")[p]}catch(e){return false}}
+function marcaBloqueio(p,v){try{const o=JSON.parse(localStorage.getItem("mega_cors")||"{}");if(v)o[p]=1;else delete o[p];localStorage.setItem("mega_cors",JSON.stringify(o))}catch(e){}}
+function temChave(cfg,p){return(cfg.keys[p]||[]).some(Boolean)&&!bloqueado(p)}
+function participantes(cfg,mode,max){
+  const lista=[],add=(prov,entry)=>{if(entry&&!lista.some(x=>x.entry===entry))lista.push({prov:prov,entry:entry})};
+  if(cfg.model&&cfg.model!=="auto"){const p=cfg.model.split(":")[0];if(temChave(cfg,p))add(p,cfg.model)}
+  ORD_CONSELHO.forEach(p=>{if(!temChave(cfg,p))return;if(p==="github"){add(p,"github:openai/gpt-4o");add(p,"github:deepseek/DeepSeek-R1")}else if(!lista.some(x=>x.prov===p))add(p,modeloDe(cfg,mode,p))});
+  if(lista.length===1&&lista[0].prov==="gemini")["gemini:gemini-3.8-flash","gemini:gemini-3.5-flash-lite"].forEach(e=>add("gemini",e));
+  return lista.slice(0,max||5);
+}
+function nomeP(p){if(p.prov==="gemini")return /lite/.test(p.entry)?"Gemini Flash-Lite":"Gemini Flash";return /DeepSeek-R1/.test(p.entry)?"DeepSeek-R1":CURTO[p.prov]}
+const RE_APP=/\b(cri[ae]|criar|fa[cç]a|fazer|desenvolv\w*|ger[ae]|gerar|mont[ae]|montar|programe|programar)\b[^.\n]{0,60}\b(jogo|game|app|aplicativo|aplica[cç][aã]o|site|landing|calculadora)\b/i;
+function ehPedidoApp(t){return RE_APP.test(String(t||""))}
+function tipoDoPedido(t){t=String(t||"").toLowerCase();if(/jogo|game/.test(t))return/3d|realista|corrida|fps/.test(t)?"j3":"j2";if(/site|landing/.test(t))return"site";if(/calculadora|ferramenta/.test(t))return"tool";return"app"}
+async function conselho(mode,ctx,opt){
+  opt=opt||{};const cfg=loadCfg(),P=participantes(cfg,mode,5),st=opt.onStatus||function(){};
+  if(P.length<2)return null;
+  st("Consultando "+P.map(p=>nomeP(p)).join(" + ")+"…");
+  const res=await Promise.allSettled(P.map(p=>route(mode,ctx,Object.assign({},opt,{pick:p.entry,nofb:true}))));
+  const ab=res.find(r=>r.status==="rejected"&&r.reason&&r.reason.name==="AbortError");if(ab)throw ab.reason;
+  const ok=[];res.forEach((r,i)=>{if(r.status==="fulfilled")ok.push({p:P[i],text:r.value.text,via:r.value.via})});
+  if(!ok.length)throw res[0].reason;
+  const nomes=ok.map(o=>nomeP(o.p));
+  const falhas=[];res.forEach((r,i)=>{if(r.status==="rejected")falhas.push(nomeP(P[i])+" ("+motivo(r.reason)+")")});const nota=falhas.length?"não responderam: "+falhas.join(", "):"";
+  if(ok.length===1)return{text:ok[0].text,via:ok[0].via,badge:"✨ "+nomeIA()+" • só "+nomes[0]+" respondeu desta vez",usadas:nomes,nota:nota};
+  const juiz=ORD_JUIZ.map(p=>ok.find(o=>o.p.prov===p)).find(Boolean);
+  st("Unindo as respostas (juíza: "+nomeP(juiz.p)+")…");
+  const pergunta=ctx[ctx.length-1].content,ant=ctx.slice(0,-1).slice(-4).map(m=>(m.role==="user"?"Pessoa":"IA")+": "+String(m.content).slice(0,1500)).join("\n");
+  const msg="Pergunta da pessoa:\n"+pergunta+(ant?"\n\nContexto recente da conversa:\n"+ant:"")+"\n\n"+ok.map((o,i)=>"=== Resposta da IA "+(i+1)+" ("+nomeP(o.p)+") ===\n"+o.text).join("\n\n");
+  try{
+    const jr=await route(mode,[{role:"user",content:msg}],Object.assign({},opt,{pick:juiz.p.entry,system:sysFor(mode)+" "+JUIZA,maxTokens:8000}));
+    return{text:jr.text,via:ok.map(o=>o.p.entry.split(":")[1]).join(" + "),badge:"✨ "+nomeIA()+" • Unindo "+nomes.join(" + ")+" · juíza: "+nomeP(juiz.p),usadas:nomes,nota:nota};
+  }catch(e){
+    if(e&&e.name==="AbortError")throw e;
+    return{text:ok[0].text,via:ok[0].via,badge:"✨ "+nomeIA()+" • "+nomes[0]+" (a juíza ficou indisponível)",usadas:nomes,nota:nota};
+  }
+}
+async function teamBuild(request,tipo,opt){
+  opt=opt||{};const cfg=loadCfg(),st=opt.onStatus||function(){},provs=[];
+  const add=e=>{const p=e.split(":")[0];if(temChave(cfg,p)&&!provs.some(x=>x.prov===p))provs.push({prov:p,entry:e})};
+  if(cfg.model&&cfg.model!=="auto")add(cfg.model);
+  (cfg.routes.app||[]).forEach(add);
+  if(provs.length===1&&provs[0].prov==="gemini")["gemini:gemini-3.8-flash","gemini:gemini-3.5-flash-lite"].forEach(e=>{if(!provs.some(x=>x.entry===e))provs.push({prov:"gemini",entry:e})});
+  if(provs.length<2)return null;
+  const coder=provs[0],planner=provs[1];
+  const tipoTxt=typeof FTIPOS!=="undefined"?(FTIPOS[tipo]||""):"",base=typeof FSYS!=="undefined"?FSYS:"";
+  st("Equipe: "+nomeP(planner)+" está planejando o visual e as regras…");
+  let plano="";
+  try{plano=(await route("app",[{role:"user",content:"Pedido: "+request}],Object.assign({},opt,{pick:planner.entry,system:PLANEJADORA+"\n"+tipoTxt,maxTokens:3000}))).text}
+  catch(e){if(e&&e.name==="AbortError")throw e;plano=""}
+  st("Equipe: "+nomeP(coder)+" está programando a lógica e os controles de toque…");
+  const cod=await route("app",[{role:"user",content:"Pedido: "+request+(plano?"\n\nPLANO DA DESIGNER (siga à risca):\n"+plano:"")}],Object.assign({},opt,{pick:coder.entry,system:base+tipoTxt+(tipo==="j3"?REAL3D:""),maxTokens:tipo==="j3"?MXT(coder.entry,12000):12000}));
+  return{text:cod.text,via:cod.via,badge:"✨ "+nomeIA()+" • Equipe: "+nomeP(planner)+" planeja + "+nomeP(coder)+" programa",usadas:[nomeP(planner),nomeP(coder)]};
+}
+const ALIAS={gemini:"Gemini",groq:"Groq",gpt:"GPT-4o",deepseek:"DeepSeek-R1",hf:"Hugging Face"};
+function aliasEntry(n,cfg){
+  const k=p=>temChave(cfg,p);
+  if(n==="gemini")return k("gemini")?modeloDe(cfg,"super","gemini"):null;
+  if(n==="groq")return k("groq")?modeloDe(cfg,"super","groq"):null;
+  if(n==="gpt")return k("github")?"github:openai/gpt-4o":k("openai")?"openai:gpt-6.1-sol":k("hf")?"hf:openai/gpt-oss-120b":null;
+  if(n==="deepseek")return k("github")?"github:deepseek/DeepSeek-R1":k("deepseek")?"deepseek:deepseek-v4-pro":k("hf")?"hf:deepseek-ai/DeepSeek-V3-0324":null;
+  if(n==="claude")return k("anthropic")?modeloDe(cfg,"app","anthropic"):null;
+  if(n==="hf")return k("hf")?modeloDe(cfg,"super","hf"):null;
+  return null;
+}
+function rotulo(n,e){e=e||"";if(n==="gpt")return e.startsWith("hf:")?"GPT-OSS 120B":e.startsWith("openai:")?"GPT-6.1 Sol":"GPT-4o";if(n==="deepseek")return e.startsWith("hf:")?"DeepSeek V3":e.startsWith("deepseek:")?"DeepSeek V4 Pro":"DeepSeek-R1";return ALIAS[n]||n}
+function atalhosAtivos(cfg){return Object.keys(ALIAS).filter(n=>aliasEntry(n,cfg))}
+function parseCmd(t){const m=String(t||"").match(/^\s*((?:@\w+\s*\+\s*)*@\w+)\s*([\s\S]*)$/);if(!m)return{tipo:"normal"};const ias=m[1].split("+").map(x=>x.trim().slice(1).toLowerCase());return{tipo:ias.length>1?"linha":"direto",ias:ias,ruim:ias.filter(n=>!ALIAS[n]),texto:m[2].trim()}}
+function motivo(e){const l=e&&e.last;if(!l)return(e&&e.message)||"sem cota ou sem chave agora";return l.status===0?"sem conexão ou bloqueado pelo navegador (CORS)":l.kind==="auth"?"chave recusada ("+l.status+")"+(l.prov==="github"?": o token precisa da permissão models:read":l.prov==="groq"?": confira se a chave começa com gsk_":""):l.kind==="model"?"modelo ou endereço não encontrado ("+l.status+")":l.status===413?"pedido grande demais para o plano grátis":(l.status===429||l.kind==="daily"||l.kind==="rate")?"limite de uso atingido":"erro "+l.status+(l.body?": "+String(l.body).replace(/\s+/g," ").slice(0,100):"")}
+const LT3="<scr"+"ipt src=\"https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js\"></scr"+"ipt>";
+function megaBase(){
+var T=THREE,leve=/Android|iPhone/i.test(navigator.userAgent),d=document;d.body.style.cssText="margin:0;overflow:hidden;touch-action:none;font-family:sans-serif";
+var R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,leve?1.5:2));R.setSize(innerWidth,innerHeight);R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;d.body.appendChild(R.domElement);
+var S=new T.Scene();S.background=new T.Color(0xf2b98a);S.fog=new T.FogExp2(0xf2b98a,.006);
+var C=new T.PerspectiveCamera(65,innerWidth/innerHeight,.1,900);C.position.set(0,5,-10);
+onresize=function(){C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix();R.setSize(innerWidth,innerHeight)};
+var ceu=new T.Mesh(new T.SphereGeometry(600,32,16),new T.ShaderMaterial({side:T.BackSide,fog:false,vertexShader:"varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",fragmentShader:"varying vec3 p;void main(){vec3 n=normalize(p);float h=max(n.y,0.);vec3 c=mix(vec3(.9,.5,.28),vec3(.12,.3,.7),pow(h,.45));c+=vec3(1.,.8,.5)*pow(max(dot(n,normalize(vec3(.5,.25,.8))),0.),250.)*2.;gl_FragColor=vec4(c,1.);}"}));S.add(ceu);
+var pm=new T.PMREMGenerator(R),cs=new T.Scene();cs.add(ceu.clone());S.environment=pm.fromScene(cs,0,.1,900).texture;
+S.add(new T.HemisphereLight(0xbfd8ff,0x4a3b22,.55));
+var sol=new T.DirectionalLight(0xffd2a0,1.7);sol.castShadow=true;sol.shadow.mapSize.set(leve?1024:2048,leve?1024:2048);var sc=sol.shadow.camera;sc.left=sc.bottom=-35;sc.right=sc.top=35;sc.far=200;sol.shadow.bias=-.0004;S.add(sol,sol.target);
+function textura(cor,rep){var c=d.createElement("canvas");c.width=c.height=256;var x=c.getContext("2d");x.fillStyle=cor;x.fillRect(0,0,256,256);for(var i=0;i<9000;i++){x.fillStyle=Math.random()<.5?"rgba(0,0,0,.16)":"rgba(255,255,255,.1)";x.fillRect(Math.random()*256,Math.random()*256,1+Math.random()*3,1+Math.random()*3)}var t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rep,rep);t.encoding=T.sRGBEncoding;t.anisotropy=R.capabilities.getMaxAnisotropy();return t}
+function mat(cor,o){return new T.MeshStandardMaterial(Object.assign({color:cor,roughness:.8},o))}
+function peca(g,m,x,y,z,pai){var o=new T.Mesh(g,m);o.position.set(x||0,y||0,z||0);o.castShadow=o.receiveShadow=true;(pai||S).add(o);return o}
+function chao(cor){var o=peca(new T.PlaneGeometry(1000,1000),mat(0xffffff,{map:textura(cor||"#4f7a35",160),roughness:1}));o.rotation.x=-Math.PI/2;o.castShadow=false;return o}
+function estrada(larg,comp){var o=peca(new T.PlaneGeometry(larg||12,comp||1000),mat(0xffffff,{map:textura("#3a3a3e",1),roughness:.65}),0,.02,0);o.material.map.repeat.set(2,(comp||1000)/6);o.rotation.x=-Math.PI/2;o.castShadow=false;for(var z=-(comp||1000)/2;z<(comp||1000)/2;z+=8){var f=peca(new T.BoxGeometry(.25,.02,3.5),mat(0xf5e9b0),0,.04,z);f.castShadow=false}return o}
+function carro(cor){var g=new T.Group(),p=mat(cor||0xc01818,{metalness:.7,roughness:.22}),v=mat(0x10161e,{metalness:.9,roughness:.08}),pn=mat(0x111111),ar=mat(0xcccccc,{metalness:1,roughness:.25});
+function perfil(pts,larg,m){var f=new T.Shape();pts.forEach(function(q,i){i?f.lineTo(q[0],q[1]):f.moveTo(q[0],q[1])});var e=new T.ExtrudeGeometry(f,{depth:larg,bevelEnabled:true,bevelSize:.12,bevelThickness:.12,bevelSegments:3});e.translate(0,0,-larg/2);var o=peca(e,m,0,0,0,g);o.rotation.y=-Math.PI/2;return o}
+perfil([[-2.1,.45],[2.1,.45],[2.15,.8],[1.2,1.05],[-1.9,1.1],[-2.15,.85]],1.8,p);perfil([[-1.3,1.1],[.8,1.1],[.15,1.65],[-.8,1.65]],1.5,v);
+g.userData.rodas=[];[[-1,1.35],[1,1.35],[-1,-1.35],[1,-1.35]].forEach(function(q){var r=new T.Group();r.position.set(q[0],.45,q[1]);var a=peca(new T.CylinderGeometry(.45,.45,.34,24),pn,0,0,0,r),b=peca(new T.CylinderGeometry(.26,.26,.36,6),ar,0,0,0,r);a.rotation.z=b.rotation.z=Math.PI/2;g.add(r);g.userData.rodas.push(r)});
+[-.6,.6].forEach(function(x){peca(new T.BoxGeometry(.4,.16,.1),mat(0xffffff,{emissive:0xfff2c0}),x,.82,2.25,g);peca(new T.BoxGeometry(.4,.16,.1),mat(0x660000,{emissive:0xff1100}),x,.9,-2.25,g)});S.add(g);return g}
+function arvores(n,afast,area){n=leve?Math.round((n||400)*.6):n||400;var o=new T.Object3D(),c=new T.Color();function inst(g,m){var i=new T.InstancedMesh(g,m,n);i.castShadow=true;S.add(i);return i}
+var tr=inst(new T.CylinderGeometry(.2,.35,2.4,7),mat(0x5b3a22)),f1=inst(new T.ConeGeometry(1.8,3.2,9),mat(0xffffff)),f2=inst(new T.ConeGeometry(1.3,2.6,9),mat(0xffffff));
+for(var i=0;i<n;i++){var x=(afast||10)+Math.random()*Math.random()*(area||90),z=(Math.random()-.5)*900,k=.7+Math.random()*.9;x*=Math.random()<.5?-1:1;o.scale.setScalar(k);o.rotation.y=Math.random()*6;[[tr,1.2],[f1,3.4],[f2,4.9]].forEach(function(q){o.position.set(x,q[1]*k,z);o.updateMatrix();q[0].setMatrixAt(i,o.matrix)});c.setHSL(.24+Math.random()*.09,.5,.2+Math.random()*.1);f1.setColorAt(i,c);f2.setColorAt(i,c)}}
+var tec={},teclas={ArrowLeft:"esq",ArrowRight:"dir",ArrowUp:"frente",ArrowDown:"tras",a:"esq",d:"dir",w:"frente",s:"tras"};
+onkeydown=onkeyup=function(e){if(teclas[e.key])tec[teclas[e.key]]=e.type==="keydown"};
+function botao(txt,nome,pos){var b=d.createElement("button");b.textContent=txt;b.style.cssText="position:fixed;bottom:24px;width:72px;height:72px;border-radius:50%;border:2px solid #fff8;background:#0006;color:#fff;font-size:26px;touch-action:none;user-select:none;"+pos;b.onpointerdown=function(e){b.setPointerCapture(e.pointerId);tec[nome]=true};b.onpointerup=b.onpointercancel=function(){tec[nome]=false};d.body.appendChild(b)}
+botao("◀","esq","left:16px");botao("▶","dir","left:100px");botao("▼","tras","right:100px");botao("▲","frente","right:16px");
+var hud=d.createElement("div");hud.style.cssText="position:fixed;top:12px;left:12px;color:#fff;font-size:20px;font-weight:700;text-shadow:0 2px 4px #000";d.body.appendChild(hud);
+function seguir(a,dt){var alvo=new T.Vector3(0,4,-9).applyQuaternion(a.quaternion).add(a.position);C.position.lerp(alvo,1-Math.exp(-5*dt));C.lookAt(a.position.x,a.position.y+1.2,a.position.z);sol.position.set(a.position.x+25,30,a.position.z+40);sol.target.position.copy(a.position);ceu.position.copy(C.position)}
+function loop(fn){var u=performance.now();requestAnimationFrame(function q(t){var dt=Math.min((t-u)/1000,.05);u=t;fn(dt,t/1000);R.render(S,C);requestAnimationFrame(q)})}
+window.MB={T:T,scene:S,camera:C,renderer:R,teclas:tec,hud:hud,mat:mat,peca:peca,textura:textura,chao:chao,estrada:estrada,carro:carro,arvores:arvores,seguir:seguir,loop:loop}}
+const MBTAG="<!--MEGABASE-->",MBJS="<script>("+megaBase.toString()+")()<\/script>";
+const MBDOC=' BASE 3D PRONTA (use só em corrida ou jogo de cenário ao ar livre; em sinuca, tabuleiro, cartas, quebra-cabeça, 2D ou ambiente fechado NÃO use a base e crie a própria cena, com câmera e toque adequados ao jogo): no HTML coloque o script do three r128, depois numa linha o comentário '+MBTAG+' e depois o seu <script>. O app troca o comentário pela base, que já cria renderer, céu, luz, sombras, câmera, botões de toque e teclado. NÃO recrie nada disso. API global MB: MB.scene, MB.camera, MB.hud (div de placar), MB.teclas {esq,dir,frente,tras}, MB.chao(), MB.estrada(largura,comprimento) no eixo Z de -500 a 500, MB.arvores(quantidade,distanciaDoCentro), const c=MB.carro(corHex) (olha para +Z, rodas em c.userData.rodas), MB.mat(cor,opções), MB.peca(geometria,material,x,y,z,pai), MB.seguir(objeto,dt), MB.loop((dt,tempo)=>{}). A câmera olha para +Z, então a esquerda da tela é +X. Gaste o código na jogabilidade: adversários, obstáculos, itens, fases, pontos, colisão, partículas, som, menu e reinício.';
+const REAL3D=" PADRÃO DE REALISMO (obrigatório em jogo 3D): renderer com antialias, physicallyCorrectLights=true, outputEncoding=THREE.sRGBEncoding, toneMapping=THREE.ACESFilmicToneMapping e exposição ajustada. Céu em shader com degradê e sol, transformado em mapa de ambiente com THREE.PMREMGenerator (scene.environment) para reflexos. Sol direcional com sombra PCFSoft 2048 que segue o jogador, mais luz hemisférica e FogExp2. Texturas procedurais em canvas com ruído em várias escalas (map, roughnessMap e bumpMap), RepeatWrapping, anisotropia máxima e sRGBEncoding só nas de cor. Modele personagens, veículos, árvores e prédios com várias peças detalhadas (ExtrudeGeometry, LatheGeometry), nunca um cubo sozinho; não use CapsuleGeometry. Terreno com relevo, vegetação densa com InstancedMesh e variação de escala e cor. Animações com inércia, suspensão ou balanço, câmera suave, partículas e som com WebAudio. No celular reduza sombras e quantidade de objetos para manter fluidez. Priorize um cenário pequeno e muito caprichado."+MBDOC;
+const MXT=(e,base)=>/^(gemini|anthropic|openai)\b/.test(e||"")?20000:base;
+function LP1(j){return"Você é o game designer da linha de produção. Entregue SÓ o CONCEITO E AS REGRAS em português (máx. 300 palavras): premissa, objetivo, mecânicas, controles (teclado E toque), pontuação, dificuldade, "+(j?"estilo visual 3D (cores, luz) e sons necessários":"telas e estilo visual")+". Sem código."}
+function LP2(j,toque){return j?"Você é programador(a) de jogos 3D sênior. Com base no conceito, escreva o jogo 3D COMPLETO em UM único arquivo HTML (CSS e JS embutidos). Use Three.js r128 por CDN: "+LT3+" e sons sintetizados com a Web Audio API (iniciada no primeiro toque). Inclua menu inicial, pontuação, game over e reiniciar, loop com requestAnimationFrame e delta time, resize, luz, sombras e MeshStandardMaterial."+(toque?" Inclua também controles de toque (joystick virtual e botões grandes) além do teclado.":"")+" Código compacto e completo (até ~900 linhas)."+REAL3D+" Responda SÓ com um bloco ```html com o arquivo inteiro.":"Você é engenheiro(a) de software sênior. Com base no conceito, escreva o app/site COMPLETO em UM único arquivo HTML (CSS e JS embutidos), responsivo, profissional"+(toque?", com suporte a toque":"")+". Responda SÓ com um bloco ```html com o arquivo inteiro."}
+function LP3(first){return"Você é engenheira de QA e mobile. Receberá um arquivo HTML. "+(first?"1) Corrija bugs (variáveis indefinidas, resize, áudio, colisões, loop). 2) Adicione ou ajuste controles de toque para celular (joystick virtual e botões grandes, touch-action:none, sem scroll nem zoom), mantendo teclado e mouse. ":"Faça a revisão final: corrija erros e otimize o desempenho. ")+"Preserve toda a qualidade visual, luzes, texturas e detalhes; nunca simplifique. Devolva o arquivo HTML COMPLETO corrigido em um único bloco ```html, sem explicações."}
+async function linhaProd(ent,rot,pedido,opt){
+  opt=opt||{};const st=opt.onStatus||function(){},n=ent.length,j=/jogo|game|3d|fase|corrida|plataforma/i.test(pedido);
+  const R=(i,msgs,sys,max)=>route("app",msgs,Object.assign({},opt,{pick:ent[i],nofb:true,system:sys,maxTokens:max})).catch(e=>{if(e&&e.name==="AbortError")throw e;const er=new Error((i+1)+"ª IA ("+rot[i]+") falhou: "+motivo(e));er.msgUser=er.message;throw er});
+  st("1/"+n+" · "+rot[0]+" criando o conceito e as regras…");
+  const plano=(await R(0,[{role:"user",content:"Pedido: "+pedido}],LP1(j),1500)).text;
+  st("2/"+n+" · "+rot[1]+" escrevendo "+(j?"o jogo 3D (Three.js + sons)":"o app")+"…");
+  const ex=extractHtml((await R(1,[{role:"user",content:"Pedido: "+pedido+"\n\nCONCEITO:\n"+plano}],LP2(j,n<3),MXT(ent[1],8000))).text);
+  if(!ex){const er=new Error("A 2ª IA ("+rot[1]+") não devolveu um HTML válido. Tente outra IA nessa posição.");er.msgUser=er.message;throw er}
+  let code=ex.code;
+  for(let i=2;i<n;i++){
+    st((i+1)+"/"+n+" · "+rot[i]+(i===2?" adicionando controles de toque e corrigindo bugs…":" fazendo a revisão final…"));
+    try{const x=extractHtml((await R(i,[{role:"user",content:"```html\n"+code+"\n```"}],LP3(i===2),MXT(ent[i],8000))).text);if(x&&!x.trunc)code=x.code;else st(rot[i]+" devolveu código incompleto; mantive a versão anterior.")}catch(e){if(e&&e.name==="AbortError")throw e;st(rot[i]+" falhou; mantive a versão anterior.")}
+  }
+  return{text:"**Conceito ("+rot[0]+"):**\n"+plano+"\n\n**Jogo final:**\n```html\n"+code+"\n```",via:rot.join(" → "),badge:"🏭 Linha de produção • "+rot.join(" → ")};
+}
+function diag(p,e){const s=e&&e.status,b=String((e&&e.body)||"").replace(/\s+/g," ").slice(0,160);
+  if(s===0)return"sem resposta: bloqueado pelo navegador (CORS) ou sem internet ("+b+")";
+  if(s===401||s===403)return"chave recusada ("+s+")"+(p==="github"?". O token precisa da permissão models:read (GitHub → Settings → Developer settings → Personal access tokens)":p==="groq"?". Confira se a chave começa com gsk_ e não tem espaços":"")+" · "+b;
+  if(s===404)return"modelo ou endereço não encontrado (404) · "+b;
+  if(s===429)return"limite de uso atingido (429) · "+b;
+  return"erro "+s+" · "+b}
+function tipoChave(k){k=limpaChave(k);if(/^AIza/.test(k))return"gemini";if(/^gsk_/.test(k))return"groq";if(/^(ghp_|github_pat_|gho_|ghu_|ghs_)/.test(k))return"github";if(/^sk-ant-/.test(k))return"anthropic";if(/^hf_/.test(k))return"hf";if(/^sk-/.test(k))return"openai";return""}
+function dicaChave(p,v){
+  if(p!=="groq"&&p!=="github")return"";
+  const L=String(v||"").split("\n").map(limpaChave).filter(Boolean);if(!L.length)return"";
+  const NN={gemini:"Gemini",groq:"Groq",github:"GitHub",anthropic:"Claude",hf:"Hugging Face",openai:"OpenAI"};
+  for(const k of L){const t=tipoChave(k);
+    if(t&&t!==p)return"⚠ Isto parece uma chave "+NN[t]+", não "+NN[p]+". Confira se colou no campo certo.";
+    if(!t||k.length<20)return"⚠ Formato estranho para "+NN[p]+(p==="groq"?" (deve começar com gsk_)":" (deve começar com ghp_ ou github_pat_)")+"."}
+  return"✓ Formato parece certo."}
+async function alcanca(url){try{await fetch(url,{mode:"no-cors",cache:"no-store"});return true}catch(e){return false}}
+//COUNCIL-END
+//ATTACH-START
+function docxTexto(xml){return String(xml||"").replace(/<w:tab\/>/g,"\t").replace(/<w:br\/>/g,"\n").replace(/<\/w:p>/g,"\n").replace(/<[^>]+>/g,"").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,"&").replace(/\n{3,}/g,"\n\n").trim()}
+function tipoArquivo(name,type){
+  const e=((String(name||"").match(/\.([\w]+)$/)||[])[1]||"").toLowerCase(),t=String(type||"");
+  if(t.startsWith("image/")||["jpg","jpeg","png","webp","gif","heic","heif","bmp"].includes(e))return"img";
+  if(e==="pdf"||t==="application/pdf")return"pdf";
+  if(e==="docx"||/officedocument\.wordprocessingml/.test(t))return"docx";
+  if(t.startsWith("text/")||/json|xml|javascript/.test(t)||["txt","md","csv","tsv","json","js","ts","jsx","tsx","py","html","htm","css","xml","yml","yaml","sql","java","c","cpp","h","go","rs","sh","log","ini","toml","php","rb","kt","swift","r","tex","srt","svg"].includes(e))return"txt";
+  return"";
+}
+function montaExtra(files){return files&&files.length?"\n\n"+files.map(f=>"--- "+(f.kind==="imagem"?"Imagem":"Arquivo")+": "+f.name+(f.kind==="imagem"?" (lida pelo Gemini)":"")+" ---\n"+f.text).join("\n\n"):""}
+function slimMsg(m){return m.files?Object.assign({},m,{files:m.files.map(f=>({name:f.name,kind:f.kind,text:String(f.text||"").slice(0,8000)}))}):m}
+async function lerImagem(b64,cfg,fetchFn){
+  const keys=(cfg.keys.gemini||[]).filter(Boolean);
+  if(!keys.length)throw new Error("Para entender fotos, cole uma chave do Gemini em ⚙ (é ele quem enxerga a imagem).");
+  const ent=(cfg.routes.super||[]).concat(cfg.routes.rapido||[]).find(x=>x.startsWith("gemini:")),model=ent?ent.slice(7):"gemini-3.5-flash-lite";
+  let last;
+  for(const k of keys){for(const m of [model,"gemini-3.5-flash-lite"].filter((x,i,a)=>a.indexOf(x)===i)){
+    try{
+      const r=await fetchFn("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(m)+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":k},body:JSON.stringify({contents:[{role:"user",parts:[{inlineData:{mimeType:"image/jpeg",data:b64}},{text:"Transcreva fielmente todo o texto visível nesta imagem (enunciados, fórmulas, tabelas, legendas, alternativas) e descreva o que mais for importante (figuras, gráficos, objetos), em português, sem comentários extras. Se for uma questão de prova, mantenha o enunciado completo e as alternativas."}]}]})});
+      if(!r.ok){last=new Error("o Gemini respondeu "+r.status+" ao ler a foto");if(r.status===404||r.status===429||r.status>=500)continue;break}
+      const j=await r.json(),t=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(x=>x.text||"").join("").trim();
+      if(t)return t;last=new Error("o Gemini não conseguiu ler a foto");break;
+    }catch(e){last=e}
+  }}
+  throw last||new Error("não consegui ler a foto");
+}
+//ATTACH-END
+
+const $=id=>document.getElementById(id);
+let cfg=loadCfg(),hist=[],busy=false,ctl=null;
+let DB={cur:null,chats:[]};
+try{DB=JSON.parse(localStorage.getItem("mega_chats")||"null")||DB}catch(e){}
+if(!DB.chats||!DB.chats.length){let old=[];try{old=JSON.parse(localStorage.getItem("mega_hist")||"[]")}catch(e){}const u=old.find(m=>m.role==="user");DB={cur:null,chats:[{id:String(Date.now()),title:u?u.content.slice(0,40):"Nova conversa",msgs:old}]};DB.cur=DB.chats[0].id}
+function curChat(){let c=DB.chats.find(x=>x.id===DB.cur);if(!c){c=DB.chats[0];if(!c){c={id:String(Date.now()),title:"Nova conversa",msgs:[]};DB.chats.push(c)}DB.cur=c.id}return c}
+hist=curChat().msgs;
+try{const e=JSON.parse(localStorage.getItem("est_cfg")||"null");if(e&&e.keys){let ch=false;[["groq","groq"],["gh","github"]].forEach(a=>{if(e.keys[a[0]]&&!(cfg.keys[a[1]]||[]).some(Boolean)){cfg.keys[a[1]]=[e.keys[a[0]]];ch=true}});if(ch)saveCfg(cfg)}}catch(x){}
+function inline(p,t){t.split(/(`[^`]+`|\*\*[^*]+\*\*)/).forEach(s=>{if(!s)return;let e;if(s[0]==="`"&&s.length>2){e=document.createElement("code");e.textContent=s.slice(1,-1)}else if(s.startsWith("**")&&s.length>4){e=document.createElement("strong");e.textContent=s.slice(2,-2)}else e=document.createTextNode(s);p.appendChild(e)})}
+function md(el,text){el.textContent="";const parts=text.split(/```/);parts.forEach((part,i)=>{if(i%2){const first=(part.match(/^[^\n]*/)||[""])[0],hasLang=/^[\w+#.-]*$/.test(first.trim()),lang=hasLang?first.trim().toLowerCase():"",body=(hasLang?part.slice(first.length).replace(/^\n/,""):part).replace(/\n$/,""),closed=i<parts.length-1;if(closed&&(lang==="html"||/^\s*(<!doctype html|<html)/i.test(body))){const b=document.createElement("button");b.type="button";b.className="play";b.textContent="▶️ Jogar / Testar App Agora";b.onclick=()=>modalHtml(body);el.appendChild(b)}const pre=document.createElement("pre"),c=document.createElement("code");c.textContent=body;pre.appendChild(c);pre.hidden=true;const v=document.createElement("button");v.type="button";v.className="play";v.textContent="👁 Ver código";v.onclick=()=>{pre.hidden=!pre.hidden;v.textContent=pre.hidden?"👁 Ver código":"🙈 Esconder código"};el.appendChild(v);el.appendChild(pre)}else part.split(/\n{2,}/).forEach(b=>{if(!b.trim())return;const p=document.createElement("p");inline(p,b.trim());el.appendChild(p)})})}
+function addBadge(el,t){if(!t)return;const b=document.createElement("span");b.className="badge";b.textContent=t;el.insertBefore(b,el.firstChild)}
+function bubble(role,text,via,badge,names){const d=document.createElement("div");d.className="m "+(role==="user"?"u":"a");if(role==="user"){if(names&&names.length){const a=document.createElement("span");a.className="att";a.textContent="📎 "+names.join(", ");d.appendChild(a)}d.appendChild(document.createTextNode(text))}else{md(d,text);addBadge(d,badge);if(via){const v=document.createElement("span");v.className="via";v.textContent="via "+via;d.appendChild(v)}}$("log").appendChild(d);$("log").scrollTop=1e9;return d}
+function draw(){$("log").textContent="";hist.forEach(m=>bubble(m.role,m.content,m.via,m.badge,m.names))}
+function persist(){const c=curChat();c.msgs=hist;if(c.title==="Nova conversa"){const u=hist.find(m=>m.role==="user");if(u)c.title=u.content.slice(0,40)}const L=DB.chats.slice(0,30);while(L.length){try{localStorage.setItem("mega_chats",JSON.stringify({cur:DB.cur,folders:DB.folders,chats:L.map(x=>({id:x.id,title:x.title,p:x.p,msgs:x.msgs.slice(-80).map(slimMsg)}))}));return}catch(e){L.pop()}}}
+function hhmm(t){return new Date(t).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}
+async function send(){
+  if(busy){if(ctl)ctl.abort();return}
+  let t=$("q").value.trim();if(!t&&!pend.length)return;if(!t)t="Analise o que enviei.";if(!pend.length&&/^\/imagem(\s|$)/i.test(t)){$("q").value="";openStudio("gen",t.replace(/^\/imagem\s*/i,""),true);return}
+  if(rec)rec.stop();
+  $("q").value="";busy=true;$("go").textContent="Parar";
+  const anexos=pend.slice();pend=[];drawFiles();
+  const msgU={role:"user",content:t};if(anexos.length){msgU.names=anexos.map(a=>a.name);msgU.files=[]}
+  hist.push(msgU);bubble("user",t,null,null,msgU.names);
+  const out=bubble("assistant","Pensando…");ctl=new AbortController();
+  if(anexos.length){try{for(const a of anexos){if(a.img){out.textContent="Lendo a foto com o Gemini…";msgU.files.push({name:a.name,kind:"imagem",text:await lerImagem(a.b64,loadCfg(),fetch.bind(window))})}else msgU.files.push({name:a.name,kind:"arquivo",text:a.text})}}catch(e){hist.pop();pend=anexos;drawFiles();out.textContent="⚠ "+(e&&e.message||"Não consegui ler o anexo.");busy=false;$("go").textContent="Enviar";ctl=null;persist();return}}
+  const ctx=hist.slice(-16).map(m=>({role:m.role,content:m.content+montaExtra(m.files)}));
+  while(ctx.length&&ctx[0].role!=="user")ctx.shift();
+  try{
+    let r=null;
+    const cmd=parseCmd(t),falha=m=>Object.assign(new Error(m),{msgUser:m});
+    if(cmd.tipo!=="normal"){
+      const cf=loadCfg();
+      if(cmd.ruim.length)throw falha("IA desconhecida: @"+cmd.ruim[0]+". Use @gemini, @groq, @gpt, @deepseek ou @hf.");
+      const ents=cmd.ias.map(n=>aliasEntry(n,cf)),sem=cmd.ias.find((n,i)=>!ents[i]);
+      if(sem)throw falha("@"+sem+" está sem chave. Cole a chave em ⚙ Configurações.");
+      if(!cmd.texto)throw falha("Escreva o pedido depois das IAs. Ex.: @groq + @gemini crie um jogo de corrida 3D");
+      const rot=cmd.ias.map((n,i)=>rotulo(n,ents[i]));
+      if(cmd.tipo==="linha")r=await linhaProd(ents,rot,cmd.texto,{signal:ctl.signal,effort:cfg.effort,onStatus:s=>{out.textContent=s}});
+      else{const cx=ctx.slice();cx[cx.length-1]={role:"user",content:cmd.texto};r=await route(cfg.mode,cx,{signal:ctl.signal,pick:ents[0],nofb:true,effort:cfg.effort});r.badge="✨ "+nomeIA()+" • "+rot[0]}
+    }
+    const base={signal:ctl.signal,effort:cfg.effort,onStatus:s=>{out.textContent=s}};
+    const curta=t.trim().length<15&&!ehPedidoApp(t);
+    if(!r&&cfg.web&&!curta&&!ehPedidoApp(t)){out.textContent="Pesquisando na web…";WEB=true;try{r=await route(cfg.mode,ctx,{signal:ctl.signal,effort:cfg.effort,entries:["gemini:gemini-3.8-flash","gemini:gemini-3.5-flash-lite"]});r.badge="🌐 Pesquisa Web"}catch(e){if(e&&e.name==="AbortError")throw e;WEB=false;out.textContent="Pesquisando na Wikipédia…";r=await buscaWiki(t,ctx,ctl.signal)}finally{WEB=false}}
+    const conserto=/corrig|corrij|arrum|consert|n[aã]o (funciona|abre|anda|mexe)|bug|erro|tela preta/i.test(t)&&hist.some(m=>m.role==="assistant"&&/```html/.test(m.content));
+    if(!r&&cfg.council&&!curta&&!conserto){
+      if(ehPedidoApp(t))r=await teamBuild(t,tipoDoPedido(t),base);
+      if(!r)r=await conselho(cfg.mode,ctx,base);
+    }
+    if(!r){
+      const j3=ehPedidoApp(t)&&tipoDoPedido(t)==="j3";r=await route(cfg.mode,ctx,{signal:ctl.signal,pick:cfg.model==="auto"?null:cfg.model,effort:cfg.effort,system:conserto?"Você conserta jogos e apps em HTML. Ache a causa do problema no último arquivo da conversa e corrija de verdade, sem remover recursos. Devolva o arquivo COMPLETO em um único bloco ```html, mantendo o comentário <!--MEGABASE--> se existir. Depois diga em uma frase o que corrigiu.":j3?FSYS+FTIPOS.j3+REAL3D:undefined,maxTokens:j3||conserto?12000:undefined});if(r.fallback)r.via="(modelo escolhido sem resposta) "+r.via;
+      if(cfg.council&&!curta&&!conserto)r.badge="🧠 Só 1 IA com chave: respondi normalmente";
+    }
+    if(r.nota)r.via=(r.via||"")+" · ⚠ "+r.nota;
+    r.text=r.text.replace(MBTAG,()=>MBJS);
+    hist.push({role:"assistant",content:r.text,via:r.via,badge:r.badge});md(out,r.text);addBadge(out,r.badge);
+    const v=document.createElement("span");v.className="via";v.textContent="via "+r.via;out.appendChild(v);persist();
+  }catch(e){
+    hist.pop();
+    if(e&&e.name==="AbortError"){out.textContent="Interrompido.";}
+    else if(e&&e.msgUser){out.textContent=e.msgUser;}
+    else if(e&&e.allBusy&&!e.tried&&!e.until){out.textContent="Adicione pelo menos uma chave em ⚙ Configurações para começar.";}
+    else if(e&&e.allBusy){const l=e.last;out.textContent=l&&l.status===0?"Não consegui conectar com "+l.prov+". O navegador pode estar bloqueando a chamada ou você está sem internet. Abra este arquivo direto no navegador e use ⚙ → Testar chaves.":l&&l.kind==="auth"?"A chave de "+l.prov+" foi recusada ("+l.status+"). Confira em ⚙ → Testar chaves.":l&&l.kind==="model"?"O modelo "+l.model+" não existe mais ("+l.status+"). Atualize a lista de modelos em ⚙.":"Todas as chaves estão sem cota agora."+(e.until?" A próxima volta por volta das "+hhmm(e.until)+".":"")+" Adicione outra chave em ⚙ para continuar já.";}
+    else out.textContent="Não consegui responder agora. Tente de novo.";
+    if(!$("q").value)$("q").value=t;
+  }
+  ctl=null;busy=false;$("go").textContent="Enviar";$("q").focus();
+}
+function buildKeys(){const K=$("keys");if(K.childElementCount)return;PROVS.forEach(p=>{const l=document.createElement("label");l.textContent="Chaves "+NOMES[p]+" — uma por linha";const t=document.createElement("textarea");t.className="k";t.rows=2;t.id="k-"+p;const hn=document.createElement("div");hn.className="hint";hn.id="hint-"+p;t.oninput=()=>{cfg.keys[p]=lines(t.value);saveCfg(cfg);refreshHint();hn.textContent=dicaChave(p,t.value)};K.append(l,t,hn)});const l2=document.createElement("label");l2.textContent="Chave Pollinations (opcional, para imagens)";const t2=document.createElement("textarea");t2.className="k";t2.rows=1;t2.id="k-poll";t2.oninput=()=>{cfg.pkey=t2.value.trim();saveCfg(cfg)};K.append(l2,t2)}
+function fillCfg(){buildKeys();PROVS.forEach(p=>$("k-"+p).value=(cfg.keys[p]||[]).join("\n"));PROVS.forEach(p=>{$("hint-"+p).textContent=dicaChave(p,$("k-"+p).value)});$("k-poll").value=cfg.pkey||"";$("s-nome").value=cfg.nome||"";$("s-sys").value=cfg.sys||"";["rapido","super","dev","app"].forEach(m=>$("r-"+m).value=(cfg.routes[m]||[]).join("\n"))}
+const lines=v=>v.split("\n").map(s=>s.trim()).filter(Boolean);
+["rapido","super","dev","app"].forEach(m=>$("r-"+m).oninput=()=>{cfg.routes[m]=lines($("r-"+m).value);badModels.clear();saveCfg(cfg)});
+$("test").onclick=async()=>{const o=$("testout");o.textContent="Testando…";try{localStorage.removeItem("mega_cool")}catch(e){}badModels.clear();const L=[],cf=loadCfg();
+  for(const p of PROVS){const keys=(cf.keys[p]||[]).filter(Boolean);if(!keys.length){L.push("– "+NOMES[p]+": nenhuma chave colada");continue}
+    const ents=p==="github"?["github:openai/gpt-4o","github:deepseek/DeepSeek-R1"]:[modeloDe(cf,"super",p)||""];
+    for(const raw of keys){const k=(p==="groq"||p==="github")?limpaChave(raw):raw;const dc=dicaChave(p,raw);if(/^⚠/.test(dc))L.push(NOMES[p]+" …"+k.slice(-4)+": "+dc);
+      for(const ent of ents){if(!ent)continue;const model=ent.slice(p.length+1);
+        try{await callProvider(p,model,k,[{role:"user",content:"Responda só: ok"}],"Responda só: ok",undefined,fetch.bind(window),"low");if(p==="github")marcaBloqueio("github",false);L.push("✅ "+NOMES[p]+" …"+k.slice(-4)+" funcionou ("+model+")")}
+        catch(e){let ex="";if(e&&e.status===0&&(p==="groq"||p==="github"))ex=(await alcanca(p==="groq"?"https://api.groq.com/openai/v1/models":"https://models.github.ai/catalog/models"))?" → o servidor respondeu, mas o navegador não deixa ler a resposta (CORS): este serviço não aceita chamadas direto do navegador":" → nem consegui alcançar o servidor (internet, DNS, VPN ou bloqueador de anúncios)";if(p==="github"&&e&&e.status===0)marcaBloqueio("github",/CORS/.test(ex));L.push("❌ "+NOMES[p]+" …"+k.slice(-4)+" ("+model+") → "+diag(p,e)+ex)}
+        o.textContent=L.join("\n")}}}
+  if(bloqueado("github"))L.push("ℹ O GitHub Models não aceita chamadas direto do navegador, então o app deixou de usá-lo. @gpt e @deepseek passam a usar o Hugging Face (GPT-OSS 120B e DeepSeek V3) se você colar um token do Hugging Face.");
+  o.textContent=L.join("\n");refreshHint()};
+$("rst").onclick=()=>{cfg.routes=JSON.parse(JSON.stringify(DEFAULTS.routes));badModels.clear();saveCfg(cfg);fillCfg()};
+{const M=$("model");const a=document.createElement("option");a.value="auto";a.textContent="Modelo · Automático (usa o modo)";M.appendChild(a);CATALOGO.forEach(g=>{const og=document.createElement("optgroup");og.label=g[0];g[1].forEach(it=>{const o=document.createElement("option");o.value=it[1];o.textContent=it[0];og.appendChild(o)});M.appendChild(og)});M.value=cfg.model;if(M.value!==cfg.model){cfg.model="auto";M.value="auto"}M.onchange=()=>{cfg.model=M.value;saveCfg(cfg);refreshHint()};$("eff").value=cfg.effort;$("eff").onchange=()=>{cfg.effort=$("eff").value;saveCfg(cfg);toast("✔ "+$("eff").selectedOptions[0].textContent)}}
+$("mode").value=cfg.mode;$("mode").onchange=()=>{cfg.mode=$("mode").value;saveCfg(cfg);toast(cfg.model==="auto"?"✔ "+$("mode").selectedOptions[0].textContent:"Para o Modo valer, escolha Modelo · Automático")};
+$("cb").onclick=()=>{fillCfg();$("cfg").hidden=false};$("cx").onclick=()=>{$("cfg").hidden=true};
+
+$("f").addEventListener("submit",e=>{e.preventDefault();send()});
+$("q").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&matchMedia("(hover:hover)").matches){e.preventDefault();send()}});
+$("q").addEventListener("input",()=>{$("q").style.height="auto";$("q").style.height=Math.min($("q").scrollHeight,140)+"px"});
+//STUDIO-START
+const FILTRO_OK=(()=>{try{const c=document.createElement("canvas");c.width=c.height=1;const x=c.getContext("2d");if(!("filter" in x))return false;x.filter="invert(1)";x.fillStyle="#000";x.fillRect(0,0,1,1);return x.getImageData(0,0,1,1).data[0]>200}catch(e){return false}})();
+function imgLoad(u){return new Promise((ok,no)=>{const i=new Image(),t=setTimeout(()=>no(new Error("tempo esgotado")),90000);i.onload=()=>{clearTimeout(t);ok()};i.onerror=()=>{clearTimeout(t);no(new Error("falhou"))};i.src=u})}
+function baixar(blob,url,nome){if(blob){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();a.remove()}else window.open(url,"_blank","noopener")}
+function mostrar(box,res,nome,aviso){
+  box.textContent="";
+  const im=document.createElement("img");im.style.cssText="max-width:100%;border-radius:14px;display:block;margin:10px 0";im.alt="Imagem gerada";im.src=res.blob?URL.createObjectURL(res.blob):res.url;
+  const b=document.createElement("button");b.className="pri";b.textContent="⬇ Baixar imagem";b.onclick=()=>baixar(res.blob,res.url,nome+(res.blob&&/jpeg/.test(res.blob.type)?".jpg":".png"));
+  const v=document.createElement("p");v.className="hint";v.textContent=(aviso?aviso+" · ":"")+"via "+res.via;
+  box.append(im,b,v);
+  if(!res.blob){const n=document.createElement("p");n.className="hint";n.textContent="O navegador não deixou salvar direto: o botão abre a imagem em outra aba, onde você pode segurar o dedo sobre ela para salvar.";box.appendChild(n)}
+}
+let estilo="",gctl=null;
+function setTab(t){$("tg").classList.toggle("on",t==="gen");$("te").classList.toggle("on",t==="edit");$("pg").hidden=t!=="gen";$("pe").hidden=t!=="edit"}
+function openStudio(tab,prompt,auto){$("studio").hidden=false;setTab(tab);if(typeof prompt==="string"&&prompt)$("gp").value=prompt;if(auto&&$("gp").value.trim())doGen()}
+async function doGen(){
+  if(gctl){gctl.abort();return}
+  const p=$("gp").value.trim();if(!p){$("gmsg").textContent="Escreva o que você quer ver.";return}
+  const t=TAMANHOS[$("gz").value],w=t[0],h=t[1],st=ESTILOS.find(x=>x[0]===estilo);
+  $("gb").textContent="Cancelar";$("gmsg").textContent="Gerando… pode levar até 30 segundos.";$("gres").textContent="";gctl=new AbortController();
+  try{
+    let final=p;
+    if($("gi").checked){try{const r=await route("rapido",[{role:"user",content:"Pedido do usuário: "+p}],{signal:gctl.signal,system:"Você escreve prompts para geradores de imagem Flux. Reescreva o pedido em inglês, rico em detalhes visuais (sujeito, cenário, luz, estilo), em uma única frase, sem aspas e sem comentários."});final=r.text.trim().replace(/^["']|["']$/g,"")}catch(e){if(e&&e.name==="AbortError")throw e}}
+    if(st)final+=", "+st[1];
+    const res=await gerarImagem(final,w,h,$("gs").value,cfg,gctl.signal,fetch.bind(window),imgLoad);
+    $("gmsg").textContent="";mostrar($("gres"),res,"mega-ia-imagem");
+  }catch(e){$("gmsg").textContent=e&&e.name==="AbortError"?"Cancelado.":"Não consegui gerar a imagem. "+e.message}
+  gctl=null;$("gb").textContent="Gerar imagem";
+}
+const AJ=[["b","Brilho",0,200],["c","Contraste",0,200],["s","Saturação",0,300],["h","Matiz",-180,180],["bl","Desfoque",0,10],["g","P&B",0,100],["sp","Sépia",0,100]];
+const AJ0={b:100,c:100,s:100,h:0,bl:0,g:0,sp:0};
+const PRESETS={"Vívido":{s:145,c:112},"Cinema":{c:122,s:88,b:95,sp:15},"P&B":{g:100,c:112},"Vintage":{sp:60,c:90,b:105,s:85},"Frio":{h:-14,s:108,b:102},"Quente":{sp:25,s:115,b:105}};
+const E={img:null,rot:0,flip:false,p:Object.assign({},AJ0),sl:{}};
+function desenhaEdit(){
+  const s=E.img;if(!s)return;
+  const v=E.rot%2===1,cw=v?s.height:s.width,ch=v?s.width:s.height,c=$("ec");c.width=cw;c.height=ch;
+  const x=c.getContext("2d"),p=E.p;x.save();x.translate(cw/2,ch/2);x.rotate(E.rot*Math.PI/2);if(E.flip)x.scale(-1,1);
+  if(FILTRO_OK)x.filter="brightness("+p.b+"%) contrast("+p.c+"%) saturate("+p.s+"%) hue-rotate("+p.h+"deg) blur("+p.bl+"px) grayscale("+p.g+"%) sepia("+p.sp+"%)";
+  x.drawImage(s,-s.width/2,-s.height/2);x.restore();
+  if(!FILTRO_OK){const d=x.getImageData(0,0,cw,ch);ajustePixels(d.data,p);x.putImageData(d,0,0)}
+}
+function aplicaAj(o){E.p=Object.assign({},AJ0,o||{});AJ.forEach(a=>{E.sl[a[0]].value=E.p[a[0]]});desenhaEdit()}
+function buildEdit(){
+  const S=$("esl");AJ.forEach(a=>{const l=document.createElement("label");l.textContent=a[1];const r=document.createElement("input");r.type="range";r.min=a[2];r.max=a[3];r.value=AJ0[a[0]];r.oninput=()=>{E.p[a[0]]=Number(r.value);desenhaEdit()};E.sl[a[0]]=r;S.append(l,r)});
+  Object.keys(PRESETS).forEach(n=>{const b=document.createElement("button");b.className="t";b.type="button";b.textContent=n;b.onclick=()=>aplicaAj(PRESETS[n]);$("epr").appendChild(b)});
+  $("erot").onclick=()=>{E.rot=(E.rot+1)%4;desenhaEdit()};
+  $("eflip").onclick=()=>{E.flip=!E.flip;desenhaEdit()};
+  $("erst").onclick=()=>{E.rot=0;E.flip=false;aplicaAj()};
+  $("ed").onclick=()=>{$("ec").toBlob(b=>baixar(b,null,"mega-ia-foto-editada.png"),"image/png")};
+  $("ef").onchange=async e=>{const f=e.target.files[0];if(!f)return;$("emsg").textContent="";try{const bm=await createImageBitmap(f),k=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement("canvas");c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);E.img=c;E.rot=0;E.flip=false;$("ework").hidden=false;$("eres").textContent="";aplicaAj()}catch(x){$("emsg").textContent="Não consegui abrir essa foto. Tente outra (JPG ou PNG)."}e.target.value=""};
+  $("er").onclick=doRecria;
+}
+async function descreve(b64,instr){
+  const keys=(cfg.keys.gemini||[]).filter(Boolean);
+  if(!keys.length)throw new Error("Para recriar com IA, cole uma chave do Gemini em ⚙ (ele é quem enxerga a foto).");
+  const ent=cfg.routes.super.concat(cfg.routes.rapido).find(x=>x.startsWith("gemini:")),model=ent?ent.slice(7):"gemini-3.5-flash-lite";
+  let last;
+  for(const k of keys){
+    try{
+      const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":k},body:JSON.stringify({contents:[{role:"user",parts:[{inlineData:{mimeType:"image/jpeg",data:b64}},{text:"Write a text-to-image prompt in English that recreates this image in detail (subject, pose, clothes, background, colors, lighting, style), but with this requested change applied: "+instr+". One paragraph, no preface, no quotes."}]}]})});
+      if(!r.ok){last=new Error("Gemini respondeu "+r.status);continue}
+      const j=await r.json(),t=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(x=>x.text||"").join("").trim();
+      if(t)return t;last=new Error("o Gemini não descreveu a foto");
+    }catch(e){last=e}
+  }
+  throw last||new Error("falhou");
+}
+async function doRecria(){
+  const instr=$("ei").value.trim();
+  if(!E.img){$("emsg").textContent="Suba uma foto primeiro.";return}
+  if(!instr){$("emsg").textContent="Escreva o que você quer alterar.";return}
+  $("er").disabled=true;$("emsg").textContent="Lendo a foto e recriando… pode levar até 40 segundos.";$("eres").textContent="";
+  try{
+    const src=$("ec"),k=Math.min(1,1024/Math.max(src.width,src.height)),c=document.createElement("canvas");c.width=Math.round(src.width*k);c.height=Math.round(src.height*k);c.getContext("2d").drawImage(src,0,0,c.width,c.height);
+    const prompt=await descreve(c.toDataURL("image/jpeg",.85).split(",")[1],instr);
+    const sz=src.width>src.height*1.15?"land":src.height>src.width*1.15?"port":"sq",t=TAMANHOS[sz];
+    const res=await gerarImagem(prompt,t[0],t[1],"auto",cfg,undefined,fetch.bind(window),imgLoad);
+    $("emsg").textContent="Recriação aproximada: a IA desenha uma nova imagem parecida com a sua, com a mudança pedida. Não é a mesma foto editada.";
+    mostrar($("eres"),res,"mega-ia-recriada");
+  }catch(e){$("emsg").textContent="Não consegui recriar. "+e.message}
+  $("er").disabled=false;
+}
+function buildStudio(){
+  Object.keys(TAMANHOS).forEach(k=>{const o=document.createElement("option");o.value=k;o.textContent=TAMANHOS[k][2];$("gz").appendChild(o)});
+  const C=$("gst");ESTILOS.forEach(s=>{const b=document.createElement("button");b.className="t";b.type="button";b.textContent=s[0];b.onclick=()=>{estilo=estilo===s[0]?"":s[0];[...C.children].forEach(x=>x.classList.toggle("on",x.textContent===estilo))};C.appendChild(b)});
+  $("tg").onclick=()=>setTab("gen");$("te").onclick=()=>setTab("edit");$("sx").onclick=()=>{$("studio").hidden=true};
+  $("gb").onclick=doGen;$("sg").onclick=()=>openStudio("gen");
+  buildEdit();
+}
+//STUDIO-END
+buildStudio();
+//FAB-START
+const FSYS="Você é um engenheiro de software sênior e game designer. Entregue UM ÚNICO arquivo HTML completo e autocontido (HTML, CSS e JavaScript inline), pronto para abrir no navegador do celular e do computador.\nRegras:\n- Responda só com um bloco ```html contendo o arquivo inteiro, sem texto antes ou depois.\n- Interface em português do Brasil. Mobile-first, responsiva, com toque e teclado/mouse. Inclua <meta name=\"viewport\">.\n- Sem alert, confirm ou prompt. Envolva localStorage e sessionStorage em try/catch. Sem backend e sem chamadas de rede, exceto scripts de https://cdnjs.cloudflare.com com versão fixa.\n- Código sem erros: pense em todos os fluxos, trate resize (canvas com devicePixelRatio) e nunca use variáveis não declaradas.\n- Qualidade profissional: design consistente (cores, tipografia, espaçamento), estados de carregamento, vazio e erro, microinterações discretas, foco visível e bom contraste.\n- Escreva o arquivo completo. Nunca use reticências nem 'resto do código aqui'.\n";
+const FTIPOS={
+ j3:"Tipo: JOGO 3D REALISTA. Use three.js r128 com <scr"+"ipt src=\"https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js\"></scr"+"ipt> (sem módulos, sem OrbitControls, sem arquivos externos). Realismo sem assets externos: MeshStandardMaterial (PBR) com roughness e metalness, texturas procedurais geradas em canvas, sombras (shadowMap PCFSoftShadowMap), luz hemisférica mais sol direcional, fog, céu em degradê, toneMapping ACESFilmic, partículas (poeira ou chuva), câmera com suavização, física simples feita à mão (gravidade, colisão, atrito) com passo de tempo fixo, loop com requestAnimationFrame e delta time. Limite pixelRatio a 2 e use InstancedMesh para muitos objetos. Inclua menu inicial, pausa, pontuação, game over com reinício, dificuldade progressiva, som sintetizado com WebAudio (iniciado no primeiro toque), controles de toque (joystick virtual e botões) e de teclado. Escopo realista: um jogo pequeno, completo e jogável.",
+ j2:"Tipo: JOGO 2D. Canvas 2D sem bibliotecas. Gráficos vetoriais bem-acabados (degradês, sombras, partículas), animação suave com delta time, menu, pausa, pontuação com recorde, game over, dificuldade progressiva, som WebAudio, controles de toque e teclado.",
+ app:"Tipo: APP PROFISSIONAL. Entregue um produto que pareça real: navegação (barra lateral no desktop e barra inferior no celular), design system com variáveis CSS, tema claro e escuro (prefers-color-scheme), dados de exemplo realistas em português, formulários com validação e mensagens claras, listas e tabelas com busca e filtro, gráficos em SVG ou canvas, criar/editar/excluir com desfazer, exportar CSV, estado salvo em memória e em localStorage (try/catch). Sem lorem ipsum.",
+ site:"Tipo: SITE/LANDING PAGE profissional: herói, benefícios, prova social, planos, FAQ, rodapé, formulário de contato (sem envio real), animações sutis em CSS, SEO básico (title e description), acessível e rápido.",
+ tool:"Tipo: FERRAMENTA/CALCULADORA: foco em um problema, interface limpa, resultados em tempo real, validação, botão copiar resultado, histórico e exemplos prontos."
+};
+const F={code:"",tipo:"app",hist:[],errs:[],ctl:null};
+function loadProj(){try{return JSON.parse(localStorage.getItem("mega_proj")||"[]")}catch(e){return[]}}
+function saveProj(a){while(a.length){try{localStorage.setItem("mega_proj",JSON.stringify(a));return}catch(e){a.pop()}}}
+function drawProj(){
+  const L=$("fl");L.textContent="";
+  loadProj().forEach(p=>{const r=document.createElement("div");r.className="srow";const o=document.createElement("button");o.className="t";o.textContent=p.title;o.onclick=()=>{F.tipo=p.tipo;F.hist=[];F.code="";fabShow(p.code,"projeto salvo",false,true)};const d=document.createElement("button");d.className="t";d.textContent="🗑";d.onclick=()=>{const a=loadProj().filter(x=>x.id!==p.id);saveProj(a);drawProj()};r.append(o,d);L.appendChild(r)});
+}
+function fabShow(code,via,trunc,skipSave){
+  if(F.code&&F.code!==code)F.hist.push(F.code);
+  F.code=code;F.errs=[];$("ferr").hidden=true;$("fwork").hidden=false;$("ffr").srcdoc=injectErrHook(code);
+  $("fmsg").textContent="Pronto · via "+via+(trunc?" · a resposta veio cortada e o final foi completado; se algo não funcionar, peça um ajuste ou use o botão de corrigir":"");
+  if(!skipSave){const t=($("fp").value.trim()||"Projeto").slice(0,40),a=loadProj();a.unshift({id:String(Date.now()),title:t,tipo:F.tipo,code:code});saveProj(a.slice(0,8));drawProj()}
+}
+async function fabRun(msg,equipe){
+  if(F.ctl){F.ctl.abort();return}
+  F.ctl=new AbortController();$("fb").textContent="Cancelar";$("fu").disabled=true;
+  $("fmsg").textContent="Criando… apps e jogos grandes podem levar de 30 segundos a 2 minutos.";
+  try{
+    let r=null;
+    if(equipe&&cfg.council)r=await teamBuild(msg,F.tipo,{signal:F.ctl.signal,effort:cfg.effort,onStatus:s=>{$("fmsg").textContent=s}});
+    if(!r)r=await route("app",[{role:"user",content:msg}],{signal:F.ctl.signal,system:FSYS+(FTIPOS[F.tipo]||"")+(F.tipo==="j3"?REAL3D.replace(MBDOC,""):""),maxTokens:12000,pick:cfg.model==="auto"?null:cfg.model});
+    const ex=extractHtml(r.text);
+    if(!ex)$("fmsg").textContent="A IA não devolveu um arquivo válido. Tente de novo ou escolha um modelo mais forte, como o Gemini.";
+    else fabShow(ex.code,r.badge||r.via,ex.trunc);
+  }catch(e){
+    $("fmsg").textContent=e&&e.name==="AbortError"?"Cancelado.":e&&e.allBusy?"Sem chave disponível ou sem cota agora. Em ⚙ cole ao menos uma chave (a do Gemini é grátis).":"Não consegui criar agora. "+(e&&e.message||"");
+  }
+  F.ctl=null;$("fb").textContent="Criar";$("fu").disabled=false;
+}
+function fabCreate(){
+  if(F.ctl){F.ctl.abort();return}
+  const p=$("fp").value.trim();if(!p){$("fmsg").textContent="Descreva o que você quer criar.";return}
+  F.tipo=$("ft").value;F.hist=[];F.code="";
+  return fabRun("Crie isto: "+p,true);
+}
+function fabAdjust(){
+  const a=$("fa").value.trim();if(!a||!F.code)return;
+  if(F.code.length>70000){$("fmsg").textContent="O arquivo está grande demais para ajuste automático. Peça um projeto novo mais enxuto.";return}
+  $("fa").value="";
+  return fabRun("Arquivo atual:\n```html\n"+F.code+"\n```\nAplique esta mudança e devolva o arquivo HTML COMPLETO atualizado em um único bloco ```html.\nMudança: "+a);
+}
+function fabFix(){
+  if(!F.errs.length||!F.code)return;
+  return fabRun("O arquivo abaixo dá estes erros ao rodar:\n"+F.errs.join("\n")+"\nCorrija e devolva o arquivo HTML COMPLETO em um único bloco ```html.\n```html\n"+F.code+"\n```");
+}
+function wrapDoc(c){return /<html|<!doctype/i.test(c)?c:'<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>'+c+'</body></html>'}
+function fixThree(h){
+  if(!/\bTHREE\./.test(h)||/from\s*["'][^"']*three|importmap/i.test(h))return h;
+  h=h.replace(/<script[^>]*src=["'][^"']*\/three(\.min)?\.js["'][^>]*>\s*<\/script>/gi,"");
+  const tag='<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>';
+  return /<head[^>]*>/i.test(h)?h.replace(/<head[^>]*>/i,m=>m+tag):tag+h;
+}
+async function buscaWiki(t,ctx,signal){
+  let pags=[];
+  try{const j=await(await fetch("https://pt.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch="+encodeURIComponent(t.slice(0,250))+"&gsrlimit=4&prop=extracts&exintro&explaintext&exlimit=4&format=json&origin=*",{signal})).json();pags=Object.values((j.query||{}).pages||{}).sort((a,b)=>a.index-b.index)}catch(e){if(e&&e.name==="AbortError")throw e}
+  const base=pags.map(p=>"## "+p.title+"\n"+(p.extract||"").slice(0,900)).join("\n\n");
+  const msgs=ctx.slice(0,-1).concat({role:"user",content:t+"\n\n[Trechos da Wikipédia, apenas como dados"+(base?"":": nenhum resultado")+"]\n"+base+"\n\nA busca de notícias não está disponível. Responda com o que os trechos sustentam e avise se não houver informação atual."});
+  let r;
+  try{r=await route(cfg.mode,msgs,{signal,effort:cfg.effort})}catch(e){if((e&&e.name==="AbortError")||!pags.length)throw e;r={text:"As IAs estão no limite agora. Veja o que a Wikipédia diz:\n\n"+pags.slice(0,2).map(p=>"**"+p.title+"**: "+(p.extract||"").slice(0,500)).join("\n\n"),via:"Wikipédia"}}
+  r.badge="📚 Wikipédia (sem notícias ao vivo)";
+  if(pags.length)r.text+="\n\nFontes: "+pags.map(p=>"https://pt.wikipedia.org/?curid="+p.pageid).join(" ");
+  return r;
+}
+function modalHtml(code){
+  let doc=wrapDoc(code);const o=document.createElement("div");o.className="modalx";
+  const top=document.createElement("div");top.className="mtop";top.style.flexWrap="wrap";
+  const btn=(t,f)=>{const b=document.createElement("button");b.className="t";b.type="button";b.textContent=t;b.onclick=f;top.appendChild(b);return b};
+  const fr=document.createElement("iframe");fr.setAttribute("sandbox","allow-scripts allow-pointer-lock allow-forms allow-modals");fr.setAttribute("allow","fullscreen; accelerometer; gyroscope; autoplay");fr.setAttribute("title","Prévia");
+  const load=()=>{fr.srcdoc="";setTimeout(()=>{fr.srcdoc=injectErrHook(fixThree(doc))},50)};
+  const imp=document.createElement("div");imp.className="mimp";imp.hidden=true;
+  const ta=document.createElement("textarea");ta.rows=2;ta.placeholder="Ex.: deixe mais rápido, adicione chuva, melhore os controles de toque";
+  const sel=document.createElement("select");atalhosAtivos(loadCfg()).forEach(n=>{const op=document.createElement("option");op.value=n;op.textContent="Melhorar com "+rotulo(n,aliasEntry(n,loadCfg()));sel.appendChild(op)});
+  const ap=document.createElement("button");ap.className="pri";ap.type="button";ap.textContent="Aplicar melhoria";
+  const sm=document.createElement("div");sm.className="thint";
+  ap.onclick=async()=>{
+    const p=ta.value.trim(),n=sel.value;if(!p||!n){sm.textContent=n?"Escreva o que quer melhorar.":"Cole uma chave em ⚙ primeiro.";return}
+    ap.disabled=true;sm.textContent="Melhorando com "+rotulo(n,aliasEntry(n,loadCfg()))+"…";
+    try{
+      const r=await route("app",[{role:"user",content:"Arquivo atual:\n```html\n"+doc+"\n```\nPedido de melhoria: "+p}],{pick:aliasEntry(n,loadCfg()),maxTokens:8000,effort:cfg.effort,system:"Você é engenheira de software sênior. Aplique o pedido e devolva o arquivo HTML COMPLETO atualizado em um único bloco ```html, mantendo Three.js por CDN, sons Web Audio e controles de toque. Sem explicações."});
+      const ex=extractHtml(r.text);if(!ex||ex.trunc)throw new Error("A IA não devolveu o jogo completo. Mantive a versão anterior.");
+      doc=ex.code.replace(MBTAG,()=>MBJS);load();ta.value="";sm.textContent="Melhoria aplicada ✓ (via "+r.via+")";
+      hist.push({role:"assistant",content:"Melhoria aplicada: "+p+"\n```html\n"+doc+"\n```",badge:"🛠 Melhoria • "+rotulo(n,aliasEntry(n,loadCfg()))});persist();draw();
+    }catch(e){sm.textContent="Não consegui: "+motivo(e)}
+    ap.disabled=false;
+  };
+  let erro="";const ouvir=e=>{if(e.source===fr.contentWindow&&e.data&&e.data.mega==="err"){erro=(e.data.m+" (linha "+e.data.l+")").slice(0,500);cb.textContent="🔧 Corrigir erro ⚠";imp.hidden=false;sm.textContent="Erro no jogo: "+erro}};window.addEventListener("message",ouvir);
+  const cb=btn("🔧 Corrigir",()=>{if(ap.disabled)return;imp.hidden=false;ta.value="CORRIJA o jogo. "+(erro?"Erro capturado: "+erro:ta.value.trim()||"Algo não funciona: revise carregamento, botões de toque, câmera, colisão e reinício.");erro="";cb.textContent="🔧 Corrigir";ap.click()});
+  btn("✕ Fechar",()=>{window.removeEventListener("message",ouvir);o.remove()});btn("↻ Reiniciar",load);btn("⬇ Baixar .html",()=>baixar(new Blob([fixThree(doc)],{type:"text/html"}),null,"mega-ia-projeto.html"));btn("✨ Pedir Melhoria",()=>{imp.hidden=!imp.hidden});
+  imp.append(ta,sel,ap,sm);o.append(top,imp,fr);document.body.appendChild(o);load();
+}
+function fabFull(){if(F.code)modalHtml(F.code)}
+function buildFab(){
+  $("sf").onclick=()=>{$("fab").hidden=false;drawProj()};$("fx").onclick=()=>{$("fab").hidden=true};
+  $("fb").onclick=fabCreate;$("fu").onclick=fabAdjust;$("ffix").onclick=fabFix;$("ffull").onclick=fabFull;
+  $("fdl").onclick=()=>baixar(new Blob([F.code],{type:"text/html"}),null,"mega-ia-projeto.html");
+  $("fundo").onclick=()=>{if(F.hist.length){const c=F.hist.pop();F.code="";fabShow(c,"versão anterior",false,true);F.hist.pop()}};
+  window.addEventListener("message",e=>{if(e.source!==$("ffr").contentWindow)return;const d=e.data;if(d&&d.mega==="err"&&F.errs.length<3){F.errs.push(d.m+(d.l?" (linha "+d.l+")":""));$("ferrt").textContent="Deu erro ao rodar: "+F.errs.join(" | ");$("ferr").hidden=false}});
+}
+//FAB-END
+buildFab();
+let pend=[],rec=null;
+function toast(m){let t=document.getElementById("toast");if(!t){t=document.createElement("div");t.id="toast";t.style.cssText="position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:14px;z-index:60;max-width:88%;text-align:center";document.body.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>{t.hidden=true},4500)}
+function drawFiles(){const F=$("files");F.textContent="";pend.forEach((a,i)=>{const s=document.createElement("span");s.textContent=(a.img?"🖼 ":"📄 ")+a.name.slice(0,22)+" ✕";s.onclick=()=>{pend.splice(i,1);drawFiles()};F.appendChild(s)})}
+function carregaScript(u){return new Promise((ok,no)=>{if(document.querySelector('script[src="'+u+'"]'))return ok();const s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=()=>no(new Error("não consegui carregar "+u));document.head.appendChild(s)})}
+async function pdfTexto(f){await carregaScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");const L=window.pdfjsLib;L.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";const d=await L.getDocument({data:await f.arrayBuffer()}).promise;let t="";for(let i=1;i<=Math.min(d.numPages,40);i++){const p=await d.getPage(i),c=await p.getTextContent();t+="\n[Página "+i+"]\n"+c.items.map(x=>x.str).join(" ")}return t}
+async function docxArquivo(f){await carregaScript("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js");const z=await window.JSZip.loadAsync(await f.arrayBuffer()),x=z.file("word/document.xml");if(!x)throw new Error("docx inválido");return docxTexto(await x.async("string"))}
+async function shrinkImg(f){const bm=await createImageBitmap(f),k=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement("canvas");c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.85).split(",")[1]}
+async function addFiles(list){
+  for(const f of list){
+    if(pend.length>=5){toast("Máximo de 5 anexos por mensagem.");break}
+    try{
+      const tp=tipoArquivo(f.name,f.type);
+      if(tp==="img"){if(f.size>25e6){toast("Foto grande demais.");continue}pend.push({name:f.name||"foto.jpg",img:true,b64:await shrinkImg(f)})}
+      else if(tp==="pdf"){toast("Lendo o PDF…");const t=(await pdfTexto(f)).trim();if(!t){toast("Esse PDF não tem texto (escaneado?). Tire foto das páginas.");continue}pend.push({name:f.name,text:t.slice(0,60000)})}
+      else if(tp==="docx"){const t=(await docxArquivo(f)).trim();if(!t){toast("Não achei texto nesse Word.");continue}pend.push({name:f.name,text:t.slice(0,60000)})}
+      else if(tp==="txt"){if(f.size>600000){toast("Arquivo de texto grande demais (máx. 600 KB).");continue}pend.push({name:f.name,text:(await f.text()).slice(0,60000)})}
+      else toast("Tipo não suportado: "+f.name+". Use foto, PDF, Word (.docx) ou texto/código.")
+    }catch(e){toast("Não consegui abrir "+f.name+".")}
+  }
+  drawFiles();
+}
+let camStream=null;
+async function abreCamera(){
+  if(!window.isSecureContext||!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){toast("A câmera ao vivo só funciona em página segura (https). Abrindo o seletor do sistema: escolha Câmera ali.");$("cin").click();return}
+  if(pend.length>=5){toast("Máximo de 5 anexos por mensagem.");return}
+  let face="environment";
+  const o=document.createElement("div");o.className="modalx";
+  const top=document.createElement("div");top.className="mtop";
+  const v=document.createElement("video");v.setAttribute("playsinline","");v.muted=true;v.autoplay=true;v.style.cssText="flex:1;width:100%;min-height:0;object-fit:contain;background:#000";
+  const fecha=()=>{if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}o.remove()};
+  const liga=async()=>{if(camStream)camStream.getTracks().forEach(t=>t.stop());camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:face},width:{ideal:1920}},audio:false});v.srcObject=camStream;try{await v.play()}catch(e){}};
+  const btn=(t,f)=>{const b=document.createElement("button");b.className="t";b.type="button";b.textContent=t;b.onclick=f;top.appendChild(b);return b};
+  btn("✕ Fechar",fecha);
+  btn("🔄 Virar câmera",async()=>{face=face==="environment"?"user":"environment";try{await liga()}catch(e){toast("Não consegui trocar de câmera.")}});
+  btn("📸 Tirar foto",()=>{
+    if(!v.videoWidth)return;
+    const k=Math.min(1,1600/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement("canvas");c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);c.getContext("2d").drawImage(v,0,0,c.width,c.height);
+    pend.push({name:"foto-"+new Date().toTimeString().slice(0,8).replace(/:/g,"")+".jpg",img:true,b64:c.toDataURL("image/jpeg",.85).split(",")[1]});
+    drawFiles();fecha();toast("Foto anexada. Escreva sua pergunta e envie.");
+  });
+  o.append(top,v);document.body.appendChild(o);
+  try{await liga()}catch(e){fecha();toast(e&&e.name==="NotAllowedError"?"Permita a câmera: toque no cadeado da barra de endereço → Permissões. Ou use o 📎 e escolha Câmera.":"Não consegui abrir a câmera aqui. Use o 📎 e escolha Câmera.")}
+}
+$("clip").onclick=()=>$("fin").click();$("cam").onclick=()=>{if(!/^(content|file):/.test(location.protocol))return abreCamera();const i=document.createElement("input");i.type="file";i.accept="image/*";i.setAttribute("capture","environment");i.onchange=()=>addFiles(Array.from(i.files));i.click()};
+$("fin").onchange=async e=>{await addFiles([...e.target.files]);e.target.value=""};
+$("cin").onchange=async e=>{await addFiles([...e.target.files]);e.target.value=""};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(/^(content|file):/.test(location.protocol))$("mic").style.display="none";else if(SR)$("mic").hidden=false;
+$("mic").onclick=()=>{
+  if(/^(content|file):/.test(location.protocol)){toast("O microfone não funciona com o arquivo aberto do celular. Use o 🎤 do teclado para ditar, ou hospede o app em https.");return}
+  if(rec){rec.stop();return}
+  const base=$("q").value.trim();let fin="";rec=new SR();rec.lang="pt-BR";rec.interimResults=true;rec.continuous=true;
+  rec.onresult=e=>{let it="";for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)fin+=r[0].transcript+" ";else it+=r[0].transcript}$("q").value=(base?base+" ":"")+fin+it;$("q").style.height="auto";$("q").style.height=Math.min($("q").scrollHeight,140)+"px"};
+  rec.onerror=e=>{const m={"not-allowed":"Permita o microfone: toque no cadeado da barra de endereço → Permissões.","service-not-allowed":"O navegador bloqueou o reconhecimento de voz nesta página.","network":"O reconhecimento de voz precisa de internet.","audio-capture":"Não encontrei um microfone.","no-speech":""}[e.error];if(m!=="")toast(m||"Erro no microfone: "+e.error)};
+  rec.onend=()=>{rec=null;$("mic").classList.remove("rec")};
+  try{rec.start();$("mic").classList.add("rec")}catch(e){rec=null;toast("Não consegui iniciar o microfone.")}
+};
+(function(){let msg="";try{localStorage.setItem("mega_t","1");if(localStorage.getItem("mega_t")!=="1")throw 0;localStorage.removeItem("mega_t")}catch(e){msg="⚠ Este navegador não está salvando dados nesta página: as chaves e o histórico somem ao fechar."}
+if(!msg&&typeof location!=="undefined"&&(location.protocol==="content:"||location.protocol==="file:"||location.origin==="null"))msg="⚠ Arquivo aberto direto do aparelho ("+location.protocol+"//). Ao baixar uma nova versão, o navegador o trata como outro site e as chaves somem. A câmera ao vivo e o microfone também podem ficar bloqueados. Hospedar o arquivo num endereço https resolve.";
+if(msg){$("aviso").textContent=msg;$("aviso").hidden=false}})();
+function drawChips(){const C=$("ichips");C.textContent="";const on=atalhosAtivos(loadCfg());on.forEach(n=>{const b=document.createElement("button");b.type="button";b.className="chip on";b.title=on.includes(n)?"@"+n+" com chave ativa":"@"+n+" sem chave";const i=document.createElement("i");b.append(i,document.createTextNode("@"+n));b.onclick=()=>{const q=$("q");q.value=(q.value&&!/\s$/.test(q.value)?q.value+" ":q.value)+"@"+n+" ";q.focus()};C.appendChild(b)});const p=document.createElement("button");p.type="button";p.className="chip";p.textContent="+";p.onclick=()=>{const q=$("q");q.value=q.value.trimEnd()+" + ";q.focus()};if(on.length>=2)C.appendChild(p);if(!on.length){const z=document.createElement("span");z.className="thint";z.textContent="Cole uma chave em ⚙ para ativar as IAs";C.appendChild(z)}}
+function drawChats(){const L=$("cl"),F=$("cpasta"),sel=F.value,q=$("cbusca").value.toLowerCase(),P=DB.folders||(DB.folders=[]);
+const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e},opt=(S,v,x)=>{const o=el("option",x);o.value=v;S.appendChild(o)};
+F.textContent="";opt(F,"","Todas as pastas");P.forEach(n=>opt(F,n,"📁 "+n));F.value=P.includes(sel)?sel:"";L.textContent="";
+DB.chats.filter(c=>(!F.value||c.p===F.value)&&(c.title+" "+c.msgs.map(m=>m.content).join(" ")).toLowerCase().includes(q)).forEach(c=>{
+const r=el("div",null,"srow"),o=el("button",c.title,"t"+(c.id===DB.cur?" on":"")),m=el("select"),x=el("button","⬇","t"),d=el("button","🗑","t");
+o.style.cssText="flex:1 0 100%;text-align:left";o.onclick=()=>{if(busy)return;DB.cur=c.id;hist=c.msgs;persist();draw();$("chats").hidden=true};
+opt(m,"","Sem pasta");P.forEach(n=>opt(m,n,n));m.value=c.p||"";m.setAttribute("aria-label","Mover para pasta");m.onchange=()=>{c.p=m.value;persist();drawChats()};
+x.setAttribute("aria-label","Exportar");x.onclick=()=>baixar(new Blob(["# "+c.title+"\n\n"+c.msgs.map(g=>(g.role==="user"?"## Você":"## "+nomeIA())+"\n\n"+g.content).join("\n\n")],{type:"text/markdown"}),null,"conversa-"+c.id+".md");
+d.setAttribute("aria-label","Excluir");d.onclick=()=>{if(busy)return;if(d.dataset.s!=="1"){d.dataset.s="1";d.textContent="Apagar?";setTimeout(()=>{d.dataset.s="";d.textContent="🗑"},2500);return}DB.chats=DB.chats.filter(y=>y.id!==c.id);if(DB.cur===c.id){DB.cur=null;hist=curChat().msgs;draw()}persist();drawChats()};
+r.append(o,m,x,d);L.appendChild(r)})}
+$("cbusca").oninput=drawChats;$("cpasta").onchange=drawChats;
+$("cadd").onclick=()=>{const n=$("cnp").value.trim();if(!n)return;DB.folders=DB.folders||[];if(!DB.folders.includes(n))DB.folders.push(n);$("cnp").value="";persist();drawChats()};
+$("d-sys").oninput=()=>{cfg.sys=$("d-sys").value;saveCfg(cfg)};
+$("web").checked=!!cfg.web;$("web").onchange=()=>{cfg.web=$("web").checked;saveCfg(cfg)};
+document.addEventListener("pointerdown",e=>{const C=$("chats");if(!C.hidden&&!e.composedPath().includes(C))C.hidden=true});
+$("hb").onclick=()=>{$("d-sys").value=cfg.sys||"";drawChats();$("chats").hidden=false};$("chx").onclick=()=>{$("chats").hidden=true};
+$("cnew").onclick=()=>{if(busy)return;if(hist.length){const n={id:String(Date.now()),title:"Nova conversa",msgs:[],p:$("cpasta").value};DB.chats.unshift(n);DB.cur=n.id;hist=n.msgs;persist();draw()}$("chats").hidden=true};
+function refreshHint(){drawChips();const P=participantes(cfg,cfg.mode,5);$("chint").textContent=cfg.council?(P.length>=2?"ligado · "+P.map(p=>nomeP(p)).join(" + ")+" + juíza":"só "+P.length+" IA com chave: cole mais chaves em ⚙"):(P.length>=2?"desligado · só 1 IA responde (ligue para usar as "+P.length+" juntas)":"desligado");if(bloqueado("github")&&(cfg.keys.github||[]).some(Boolean))$("chint").textContent+=" · GitHub bloqueado (CORS)"}
+$("nm").textContent=cfg.nome||"Mega IA";$("s-nome").oninput=()=>{cfg.nome=$("s-nome").value.trim();saveCfg(cfg);$("nm").textContent=cfg.nome||"Mega IA"};$("s-sys").oninput=()=>{cfg.sys=$("s-sys").value;saveCfg(cfg)};
+$("council").checked=!!cfg.council;$("council").onchange=()=>{cfg.council=$("council").checked;cfg.councilSet=true;saveCfg(cfg);refreshHint()};refreshHint();
+draw();
+</script>
+</body>
+</html>
